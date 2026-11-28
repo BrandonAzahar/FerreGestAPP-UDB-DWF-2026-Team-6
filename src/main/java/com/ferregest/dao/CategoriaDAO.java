@@ -3,9 +3,12 @@ package com.ferregest.dao;
 import com.ferregest.model.Categoria;
 import com.ferregest.util.JPAUtil;
 
+import javax.enterprise.context.ApplicationScoped;
+import javax.inject.Named;
 import javax.persistence.EntityManager;
 import javax.persistence.EntityTransaction;
 import javax.persistence.TypedQuery;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -13,7 +16,11 @@ import java.util.List;
  * Data Access Object (DAO) para la entidad Categoria utilizando JPA y transacciones con Hibernate.
  * Gestiona las operaciones CRUD completas y controla el ciclo de vida del EntityManager y EntityTransaction.
  */
-public class CategoriaDAO {
+@Named("categoriaDAO")
+@ApplicationScoped
+public class CategoriaDAO implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     /**
      * Obtiene la lista completa de categorías ordenadas por ID ascendentemente.

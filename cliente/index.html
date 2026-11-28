@@ -3,122 +3,154 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FerreGest - Cliente Externo API REST (Fase 3)</title>
+    <title>FerreGest - Cliente Externo API REST (Fase 4)</title>
+
     <!-- Bootstrap 5.3 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <!-- Hoja de estilos personalizada -->
+    <!-- Hoja de Estilos Personalizada -->
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <!-- Barra de navegación superior -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-ferregest shadow-sm sticky-top">
-        <div class="container">
-            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="index.html">
-                <i class="bi bi-tools text-warning fs-4"></i>
-                <span>FerreGest <span class="badge bg-warning text-dark ms-1">Cliente REST</span></span>
+    <!-- ========================================== -->
+    <!-- NAVBAR SUPERIOR TIPO SAAS EMPRESARIAL      -->
+    <!-- ========================================== -->
+    <header class="navbar navbar-expand-lg navbar-saas sticky-top">
+        <div class="container-xl">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="index.html">
+                <div class="brand-icon-box">
+                    <i class="bi bi-tools"></i>
+                </div>
+                <div>
+                    <span>Ferre</span>Gest
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle ms-2 fw-semibold fs-6">
+                        REST Client
+                    </span>
+                </div>
             </a>
+
             <div class="d-flex align-items-center gap-2">
-                <button id="btnRecargarTodo" class="btn btn-outline-light btn-sm d-flex align-items-center gap-1" type="button">
-                    <i class="bi bi-arrow-clockwise"></i> Sincronizar API
+                <button id="btnRecargarTodo" class="btn btn-outline-light btn-sm d-flex align-items-center gap-2 px-3 py-2 rounded-3" type="button">
+                    <i class="bi bi-arrow-clockwise fs-6"></i>
+                    <span>Sincronizar API</span>
                 </button>
-                <a href="../index.xhtml" class="btn btn-warning btn-sm fw-semibold">
-                    <i class="bi bi-box-arrow-up-right"></i> Ir a Vista JSF
+                <a href="../index.xhtml" class="btn btn-primary btn-sm d-flex align-items-center gap-2 px-3 py-2 rounded-3">
+                    <i class="bi bi-box-arrow-up-right"></i>
+                    <span>Ir a Vista JSF</span>
                 </a>
             </div>
         </div>
-    </nav>
+    </header>
 
-    <main class="container py-4">
+    <main class="container-xl py-4">
 
-        <!-- Encabezado y estado de conexión -->
+        <!-- ========================================== -->
+        <!-- ENCABEZADO Y ESTADO DE CONEXIÓN REST       -->
+        <!-- ========================================== -->
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
             <div>
-                <h1 class="h3 fw-bold mb-1 text-dark">Panel de Gestión vía API REST</h1>
+                <h1 class="h3 fw-bold mb-1 text-dark d-flex align-items-center gap-2">
+                    <i class="bi bi-globe2 text-primary"></i>
+                    <span>Panel de Gestión vía API REST</span>
+                </h1>
                 <p class="text-muted mb-0">
-                    Cliente externo desacoplado de JSF construido con <strong>Vanilla JavaScript (Fetch API)</strong> consumiendo <code>/api/productos</code> y <code>/api/categorias</code>.
+                    Cliente web externo y reactivo con <strong>Vanilla JavaScript (Fetch API)</strong> interactuando con <code>/api/productos</code> y <code>/api/categorias</code>.
                 </p>
             </div>
-            <!-- Spinner de carga global obligatorio -->
-            <div id="globalSpinner" class="d-none align-items-center gap-2 px-3 py-2 rounded-pill bg-white shadow-sm border">
-                <div class="spinner-border spinner-border-sm text-warning" role="status">
+
+            <!-- Chip de Estado / Spinner Global -->
+            <div id="globalSpinner" class="d-none status-chip">
+                <div class="spinner-border spinner-border-sm text-primary" role="status">
                     <span class="visually-hidden">Cargando...</span>
                 </div>
-                <span id="globalSpinnerText" class="small fw-semibold text-secondary">Consultando API REST...</span>
+                <span id="globalSpinnerText" class="text-secondary">Consultando API REST...</span>
             </div>
         </div>
 
-        <!-- Contenedor de Alertas de Error y Notificaciones -->
-        <div id="alertContainer" class="mb-3" role="region" aria-live="polite"></div>
+        <!-- CONTENEDOR DE ALERTAS DINÁMICAS -->
+        <div id="alertContainer" class="mb-4" role="region" aria-live="polite"></div>
 
-        <!-- Tarjetas de resumen (KPIs) -->
+        <!-- ========================================== -->
+        <!-- TARJETAS DE KPIS EN TIEMPO REAL            -->
+        <!-- ========================================== -->
         <div class="row g-3 mb-4">
+
+            <!-- KPI 1: Productos -->
             <div class="col-6 col-md-3">
-                <div class="card kpi-card border-0 shadow-sm h-100">
-                    <div class="card-body d-flex align-items-center justify-content-between">
+                <div class="card kpi-card kpi-card-blue h-100 p-3">
+                    <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <span class="text-muted small text-uppercase fw-semibold">Productos</span>
-                            <h3 id="kpiTotalProductos" class="fw-bold mb-0 mt-1">0</h3>
+                            <span class="text-muted small text-uppercase fw-bold" style="letter-spacing: 0.05em;">Productos</span>
+                            <h3 id="kpiTotalProductos" class="fw-bold mb-0 mt-1 text-dark">0</h3>
                         </div>
-                        <div class="kpi-icon bg-primary-subtle text-primary">
+                        <div class="kpi-icon kpi-icon-blue">
                             <i class="bi bi-box-seam"></i>
                         </div>
                     </div>
                 </div>
             </div>
+
+            <!-- KPI 2: Categorías -->
             <div class="col-6 col-md-3">
-                <div class="card kpi-card border-0 shadow-sm h-100">
-                    <div class="card-body d-flex align-items-center justify-content-between">
+                <div class="card kpi-card kpi-card-cyan h-100 p-3">
+                    <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <span class="text-muted small text-uppercase fw-semibold">Categorías</span>
-                            <h3 id="kpiTotalCategorias" class="fw-bold mb-0 mt-1">0</h3>
+                            <span class="text-muted small text-uppercase fw-bold" style="letter-spacing: 0.05em;">Categorías</span>
+                            <h3 id="kpiTotalCategorias" class="fw-bold mb-0 mt-1 text-dark">0</h3>
                         </div>
-                        <div class="kpi-icon bg-warning-subtle text-warning-emphasis">
+                        <div class="kpi-icon kpi-icon-cyan">
                             <i class="bi bi-tags"></i>
                         </div>
                     </div>
                 </div>
             </div>
+
+            <!-- KPI 3: Stock Total -->
             <div class="col-6 col-md-3">
-                <div class="card kpi-card border-0 shadow-sm h-100">
-                    <div class="card-body d-flex align-items-center justify-content-between">
+                <div class="card kpi-card kpi-card-green h-100 p-3">
+                    <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <span class="text-muted small text-uppercase fw-semibold">Unidades en Stock</span>
-                            <h3 id="kpiStockTotal" class="fw-bold mb-0 mt-1">0</h3>
+                            <span class="text-muted small text-uppercase fw-bold" style="letter-spacing: 0.05em;">Stock Total</span>
+                            <h3 id="kpiStockTotal" class="fw-bold mb-0 mt-1 text-success">0</h3>
                         </div>
-                        <div class="kpi-icon bg-success-subtle text-success">
+                        <div class="kpi-icon kpi-icon-green">
                             <i class="bi bi-layers"></i>
                         </div>
                     </div>
                 </div>
             </div>
+
+            <!-- KPI 4: Valorización -->
             <div class="col-6 col-md-3">
-                <div class="card kpi-card border-0 shadow-sm h-100">
-                    <div class="card-body d-flex align-items-center justify-content-between">
+                <div class="card kpi-card kpi-card-amber h-100 p-3">
+                    <div class="d-flex align-items-center justify-content-between">
                         <div>
-                            <span class="text-muted small text-uppercase fw-semibold">Valor Inventario</span>
-                            <h3 id="kpiValorInventario" class="fw-bold mb-0 mt-1">$0.00</h3>
+                            <span class="text-muted small text-uppercase fw-bold" style="letter-spacing: 0.05em;">Valor Inventario</span>
+                            <h3 id="kpiValorInventario" class="fw-bold mb-0 mt-1 text-dark">$0.00</h3>
                         </div>
-                        <div class="kpi-icon bg-info-subtle text-info-emphasis">
+                        <div class="kpi-icon kpi-icon-amber">
                             <i class="bi bi-currency-dollar"></i>
                         </div>
                     </div>
                 </div>
             </div>
+
         </div>
 
-        <!-- Pestañas de navegación para Productos y Categorías -->
-        <ul class="nav nav-tabs nav-fill mb-4 bg-white rounded-3 p-1 shadow-sm border" id="modulosTab" role="tablist">
+        <!-- ========================================== -->
+        <!-- PESTAÑAS DE NAVEGACIÓN MODULARES           -->
+        <!-- ========================================== -->
+        <ul class="nav nav-tabs nav-fill mb-4" id="modulosTab" role="tablist">
             <li class="nav-item" role="presentation">
-                <button class="nav-link active fw-semibold py-2" id="tab-productos-btn" data-bs-toggle="tab"
+                <button class="nav-link active" id="tab-productos-btn" data-bs-toggle="tab"
                         data-bs-target="#pane-productos" type="button" role="tab">
-                    <i class="bi bi-box-seam me-1"></i> Gestión de Productos (<code>/api/productos</code>)
+                    <i class="bi bi-box-seam me-1"></i> Catálogo de Productos (<code>/api/productos</code>)
                 </button>
             </li>
             <li class="nav-item" role="presentation">
-                <button class="nav-link fw-semibold py-2" id="tab-categorias-btn" data-bs-toggle="tab"
+                <button class="nav-link" id="tab-categorias-btn" data-bs-toggle="tab"
                         data-bs-target="#pane-categorias" type="button" role="tab">
                     <i class="bi bi-tags me-1"></i> Gestión de Categorías (<code>/api/categorias</code>)
                 </button>
@@ -133,12 +165,12 @@
             <div class="tab-pane fade show active" id="pane-productos" role="tabpanel">
                 <div class="row g-4">
 
-                    <!-- Formulario POST / PUT de Productos -->
+                    <!-- Formulario de Productos (POST / PUT) -->
                     <div class="col-lg-4">
                         <div class="card border-0 shadow-sm">
                             <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
                                 <h5 id="tituloFormProducto" class="card-title mb-0 fw-bold">
-                                    <i class="bi bi-plus-circle text-warning me-1"></i> Nuevo Producto
+                                    <i class="bi bi-plus-circle text-primary me-1"></i> Nuevo Producto
                                 </h5>
                                 <span id="badgeModoProducto" class="badge bg-primary">POST</span>
                             </div>
@@ -147,13 +179,15 @@
                                     <input type="hidden" id="productoId">
 
                                     <div class="mb-3">
-                                        <label for="productoNombre" class="form-label fw-semibold">Nombre del Producto <span class="text-danger">*</span></label>
+                                        <label for="productoNombre" class="form-label fw-semibold">
+                                            Nombre del Producto <span class="text-danger">*</span>
+                                        </label>
                                         <input type="text" class="form-control" id="productoNombre" maxlength="150"
                                                placeholder="Ej. Taladro Percutor 750W" required>
                                     </div>
 
                                     <div class="mb-3">
-                                        <label for="productoCategoria" class="form-label fw-semibold">Categoría</label>
+                                        <label for="productoCategoria" class="form-label fw-semibold">Categoría Asignada</label>
                                         <select class="form-select" id="productoCategoria">
                                             <option value="">-- Sin Categoría --</option>
                                         </select>
@@ -161,25 +195,29 @@
 
                                     <div class="row g-2 mb-3">
                                         <div class="col-6">
-                                            <label for="productoPrecio" class="form-label fw-semibold">Precio ($) <span class="text-danger">*</span></label>
+                                            <label for="productoPrecio" class="form-label fw-semibold">
+                                                Precio ($) <span class="text-danger">*</span>
+                                            </label>
                                             <input type="number" class="form-control" id="productoPrecio" step="0.01" min="0.01"
                                                    placeholder="0.00" required>
                                         </div>
                                         <div class="col-6">
-                                            <label for="productoStock" class="form-label fw-semibold">Stock <span class="text-danger">*</span></label>
+                                            <label for="productoStock" class="form-label fw-semibold">
+                                                Stock <span class="text-danger">*</span>
+                                            </label>
                                             <input type="number" class="form-control" id="productoStock" step="1" min="0"
                                                    placeholder="0" required>
                                         </div>
                                     </div>
 
-                                    <div class="mb-3">
+                                    <div class="mb-4">
                                         <label for="productoDescripcion" class="form-label fw-semibold">Descripción</label>
                                         <textarea class="form-control" id="productoDescripcion" rows="3"
                                                   placeholder="Especificaciones técnicas o detalles del producto..."></textarea>
                                     </div>
 
                                     <div class="d-grid gap-2">
-                                        <button type="submit" id="btnGuardarProducto" class="btn btn-ferregest fw-semibold">
+                                        <button type="submit" id="btnGuardarProducto" class="btn btn-ferregest">
                                             <span id="spinnerBtnProducto" class="spinner-border spinner-border-sm me-1 d-none" role="status"></span>
                                             <i id="iconoBtnProducto" class="bi bi-save me-1"></i>
                                             <span id="textoBtnProducto">Guardar Producto</span>
@@ -193,13 +231,13 @@
                         </div>
                     </div>
 
-                    <!-- Tabla Dinámica de Productos -->
+                    <!-- Tabla de Productos -->
                     <div class="col-lg-8">
                         <div class="card border-0 shadow-sm">
                             <div class="card-header bg-white border-bottom py-3">
                                 <div class="row g-2 align-items-center">
                                     <div class="col-md-5">
-                                        <h5 class="card-title mb-0 fw-bold">
+                                        <h5 class="card-title mb-0 fw-bold text-dark">
                                             <i class="bi bi-table text-primary me-1"></i> Catálogo de Productos
                                         </h5>
                                     </div>
@@ -211,31 +249,31 @@
                                     <div class="col-md-3">
                                         <div class="input-group input-group-sm">
                                             <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
-                                            <input type="text" id="inputBuscarProducto" class="form-control" placeholder="Filtrar...">
+                                            <input type="text" id="inputBuscarProducto" class="form-control" placeholder="Buscar...">
                                         </div>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="card-body p-0">
-                                <!-- Spinner de carga de la tabla de productos -->
+                                <!-- Spinner de carga -->
                                 <div id="spinnerProductos" class="text-center py-5 d-none">
                                     <div class="spinner-border text-primary" role="status">
                                         <span class="visually-hidden">Cargando productos...</span>
                                     </div>
-                                    <p class="text-muted small mt-2 mb-0">Cargando catálogo desde <code>/api/productos</code>...</p>
+                                    <p class="text-muted small mt-2 mb-0">Sincronizando con <code>/api/productos</code>...</p>
                                 </div>
 
                                 <div class="table-responsive" id="contenedorTablaProductos">
                                     <table class="table table-hover align-middle mb-0">
-                                        <thead class="table-light">
+                                        <thead>
                                             <tr>
-                                                <th>ID</th>
+                                                <th class="ps-4">Código</th>
                                                 <th>Producto</th>
                                                 <th>Categoría</th>
                                                 <th class="text-end">Precio</th>
                                                 <th class="text-center">Stock</th>
-                                                <th class="text-center">Acciones</th>
+                                                <th class="text-center pe-4">Acciones</th>
                                             </tr>
                                         </thead>
                                         <tbody id="tablaProductosBody">
@@ -256,12 +294,12 @@
             <div class="tab-pane fade" id="pane-categorias" role="tabpanel">
                 <div class="row g-4">
 
-                    <!-- Formulario POST / PUT de Categorías -->
+                    <!-- Formulario de Categorías (POST / PUT) -->
                     <div class="col-lg-4">
                         <div class="card border-0 shadow-sm">
                             <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
                                 <h5 id="tituloFormCategoria" class="card-title mb-0 fw-bold">
-                                    <i class="bi bi-plus-circle text-warning me-1"></i> Nueva Categoría
+                                    <i class="bi bi-plus-circle text-primary me-1"></i> Nueva Categoría
                                 </h5>
                                 <span id="badgeModoCategoria" class="badge bg-primary">POST</span>
                             </div>
@@ -270,19 +308,21 @@
                                     <input type="hidden" id="categoriaId">
 
                                     <div class="mb-3">
-                                        <label for="categoriaNombre" class="form-label fw-semibold">Nombre de la Categoría <span class="text-danger">*</span></label>
+                                        <label for="categoriaNombre" class="form-label fw-semibold">
+                                            Nombre de la Categoría <span class="text-danger">*</span>
+                                        </label>
                                         <input type="text" class="form-control" id="categoriaNombre" maxlength="100"
                                                placeholder="Ej. Herramientas Eléctricas" required>
                                     </div>
 
-                                    <div class="mb-3">
+                                    <div class="mb-4">
                                         <label for="categoriaDescripcion" class="form-label fw-semibold">Descripción</label>
                                         <textarea class="form-control" id="categoriaDescripcion" rows="3"
-                                                  placeholder="Descripción general de los artículos de esta categoría..."></textarea>
+                                                  placeholder="Descripción general de los artículos de este departamento..."></textarea>
                                     </div>
 
                                     <div class="d-grid gap-2">
-                                        <button type="submit" id="btnGuardarCategoria" class="btn btn-ferregest fw-semibold">
+                                        <button type="submit" id="btnGuardarCategoria" class="btn btn-ferregest">
                                             <span id="spinnerBtnCategoria" class="spinner-border spinner-border-sm me-1 d-none" role="status"></span>
                                             <i id="iconoBtnCategoria" class="bi bi-save me-1"></i>
                                             <span id="textoBtnCategoria">Guardar Categoría</span>
@@ -296,33 +336,33 @@
                         </div>
                     </div>
 
-                    <!-- Tabla Dinámica de Categorías -->
+                    <!-- Tabla de Categorías -->
                     <div class="col-lg-8">
                         <div class="card border-0 shadow-sm">
                             <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
-                                <h5 class="card-title mb-0 fw-bold">
-                                    <i class="bi bi-tags text-warning me-1"></i> Listado de Categorías
+                                <h5 class="card-title mb-0 fw-bold text-dark">
+                                    <i class="bi bi-tags text-primary me-1"></i> Listado de Categorías
                                 </h5>
                                 <span class="text-muted small">Endpoint: <code>/api/categorias</code></span>
                             </div>
 
                             <div class="card-body p-0">
-                                <!-- Spinner de carga de la tabla de categorías -->
+                                <!-- Spinner de carga -->
                                 <div id="spinnerCategorias" class="text-center py-5 d-none">
-                                    <div class="spinner-border text-warning" role="status">
+                                    <div class="spinner-border text-primary" role="status">
                                         <span class="visually-hidden">Cargando categorías...</span>
                                     </div>
-                                    <p class="text-muted small mt-2 mb-0">Cargando categorías desde <code>/api/categorias</code>...</p>
+                                    <p class="text-muted small mt-2 mb-0">Sincronizando con <code>/api/categorias</code>...</p>
                                 </div>
 
                                 <div class="table-responsive" id="contenedorTablaCategorias">
                                     <table class="table table-hover align-middle mb-0">
-                                        <thead class="table-light">
+                                        <thead>
                                             <tr>
-                                                <th>ID</th>
-                                                <th>Nombre</th>
+                                                <th class="ps-4">Código</th>
+                                                <th>Categoría</th>
                                                 <th>Descripción</th>
-                                                <th class="text-center">Acciones</th>
+                                                <th class="text-center pe-4">Acciones</th>
                                             </tr>
                                         </thead>
                                         <tbody id="tablaCategoriasBody">
@@ -341,9 +381,11 @@
 
     </main>
 
-    <!-- Pie de página -->
-    <footer class="container py-4 mt-4 border-top text-center text-muted small">
-        <span>FerreGest - Sprint 3 (Fase 3) &bull; API REST JAX-RS (Jersey + Jackson) &amp; Cliente Externo Fetch API</span>
+    <!-- PIE DE PÁGINA -->
+    <footer class="py-4 mt-5 border-top bg-white text-center text-muted small">
+        <div class="container-xl">
+            <span>FerreGest &bull; DWF Ciclo 2-2026 &bull; Arquitectura JAX-RS (Jersey + Jackson) &amp; Cliente Frontend Fetch API</span>
+        </div>
     </footer>
 
     <!-- Bootstrap 5.3 JS Bundle -->

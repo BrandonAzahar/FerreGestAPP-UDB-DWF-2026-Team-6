@@ -36,7 +36,8 @@ public class CategoriaResource {
      * GET /api/categorias
      * Obtiene la lista completa de categorías registradas.
      *
-     * @return Response 200 (OK) con la lista de categorías o 500 (Internal Server Error)
+     * @return Response 200 (OK) con la lista de categorías o 500 (Internal Server
+     *         Error)
      */
     @GET
     public Response listar() {
@@ -54,7 +55,8 @@ public class CategoriaResource {
      * Busca una categoría específica por su identificador.
      *
      * @param id ID de la categoría
-     * @return Response 200 (OK), 400 (Bad Request), 404 (Not Found) o 500 (Internal Server Error)
+     * @return Response 200 (OK), 400 (Bad Request), 404 (Not Found) o 500 (Internal
+     *         Server Error)
      */
     @GET
     @Path("/{id}")
@@ -82,7 +84,8 @@ public class CategoriaResource {
      * Lista todos los productos asociados a una categoría específica.
      *
      * @param id ID de la categoría
-     * @return Response 200 (OK), 400 (Bad Request), 404 (Not Found) o 500 (Internal Server Error)
+     * @return Response 200 (OK), 400 (Bad Request), 404 (Not Found) o 500 (Internal
+     *         Server Error)
      */
     @GET
     @Path("/{id}/productos")
@@ -108,10 +111,12 @@ public class CategoriaResource {
 
     /**
      * POST /api/categorias
-     * Crea una nueva categoría validando que los datos obligatorios no estén vacíos.
+     * Crea una nueva categoría validando que los datos obligatorios no estén
+     * vacíos.
      *
      * @param categoria Entidad Categoria deserializada desde JSON
-     * @return Response 201 (Created), 400 (Bad Request) o 500 (Internal Server Error)
+     * @return Response 201 (Created), 400 (Bad Request) o 500 (Internal Server
+     *         Error)
      */
     @POST
     public Response insertar(Categoria categoria) {
@@ -157,7 +162,8 @@ public class CategoriaResource {
      *
      * @param id        ID de la categoría a modificar
      * @param categoria Datos actualizados de la categoría
-     * @return Response 200 (OK), 400 (Bad Request), 404 (Not Found) o 500 (Internal Server Error)
+     * @return Response 200 (OK), 400 (Bad Request), 404 (Not Found) o 500 (Internal
+     *         Server Error)
      */
     @PUT
     @Path("/{id}")
@@ -216,7 +222,8 @@ public class CategoriaResource {
      * Elimina una categoría existente por su identificador.
      *
      * @param id ID de la categoría a eliminar
-     * @return Response 200 (OK), 400 (Bad Request), 404 (Not Found) o 500 (Internal Server Error)
+     * @return Response 200 (OK), 400 (Bad Request), 404 (Not Found) o 500 (Internal
+     *         Server Error)
      */
     @DELETE
     @Path("/{id}")

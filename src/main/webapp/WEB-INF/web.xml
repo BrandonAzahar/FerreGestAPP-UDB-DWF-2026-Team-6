@@ -8,34 +8,59 @@
     <display-name>FerreGest - Sistema Web de Gestion e Inventario</display-name>
 
     <!-- Context Params para JSF 2.3 -->
-    <!-- Development muestra errores detallados en pantalla; cambiar a Production al entregar -->
     <context-param>
         <param-name>javax.faces.PROJECT_STAGE</param-name>
         <param-value>Development</param-value>
     </context-param>
 
-    <!-- Los campos de texto vacíos llegan como null (permite que required="true" funcione bien) -->
     <context-param>
         <param-name>javax.faces.INTERPRET_EMPTY_STRING_SUBMITTED_VALUES_AS_NULL</param-name>
         <param-value>true</param-value>
     </context-param>
 
-    <!-- Evita que Facelets procese/evalúe expresiones EL escritas dentro de comentarios HTML -->
     <context-param>
         <param-name>javax.faces.FACELETS_SKIP_COMMENTS</param-name>
         <param-value>true</param-value>
     </context-param>
 
-    <!-- Guarda el estado de las vistas en el servidor (necesario para @ViewScoped + AJAX) -->
     <context-param>
         <param-name>javax.faces.STATE_SAVING_METHOD</param-name>
         <param-value>server</param-value>
     </context-param>
 
+    <!-- ======================================================== -->
+    <!-- CONFIGURACIÓN SPRING SECURITY (FASE 4)                  -->
+    <!-- ======================================================== -->
+    <context-param>
+        <param-name>contextClass</param-name>
+        <param-value>org.springframework.web.context.support.AnnotationConfigWebApplicationContext</param-value>
+    </context-param>
+    <context-param>
+        <param-name>contextConfigLocation</param-name>
+        <param-value>com.ferregest.security.SecurityConfig</param-value>
+    </context-param>
+
+    <!-- Listener de Spring Framework para inicializar el ApplicationContext -->
+    <listener>
+        <listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
+    </listener>
+
     <!-- Listener de Weld para iniciar el contenedor CDI en Apache Tomcat -->
     <listener>
         <listener-class>org.jboss.weld.environment.servlet.Listener</listener-class>
     </listener>
+
+    <!-- Filtro de Delegación de Spring Security -->
+    <filter>
+        <filter-name>springSecurityFilterChain</filter-name>
+        <filter-class>org.springframework.web.filter.DelegatingFilterProxy</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>springSecurityFilterChain</filter-name>
+        <url-pattern>/*</url-pattern>
+        <dispatcher>REQUEST</dispatcher>
+        <dispatcher>FORWARD</dispatcher>
+    </filter-mapping>
 
     <!-- Referencia JNDI al BeanManager de CDI (se completa con el Resource de META-INF/context.xml) -->
     <resource-env-ref>
@@ -78,14 +103,15 @@
         <session-timeout>30</session-timeout>
     </session-config>
 
-    <!-- Si la sesión expira y el usuario pulsa un botón AJAX, se regresa al inicio en lugar de mostrar un error -->
+    <!-- Si la sesión expira y el usuario pulsa un botón AJAX, se regresa al login en lugar de mostrar un error -->
     <error-page>
         <exception-type>javax.faces.application.ViewExpiredException</exception-type>
-        <location>/index.xhtml</location>
+        <location>/login.xhtml</location>
     </error-page>
 
     <!-- Página de bienvenida predeterminada -->
     <welcome-file-list>
+        <welcome-file>login.xhtml</welcome-file>
         <welcome-file>index.xhtml</welcome-file>
         <welcome-file>productos.xhtml</welcome-file>
     </welcome-file-list>

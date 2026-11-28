@@ -1,0 +1,2008 @@
+{
+  "info": {
+    "_postman_id": "c1f7a4d2-8b3e-4f1a-96e0-e7f6d2c4983b",
+    "name": "FerreGest API - Colección Oficial (Apidog / Postman)",
+    "description": "# API REST de FerreGest - Sistema Web de Gestión e Inventario\n\nColección completa y documentada con todos los endpoints REST desarrollados para el sistema FerreGest (DWF - Ciclo 2 2026, Equipo 6).\n\n## Arquitectura\n- **Tecnología**: JAX-RS (Jersey 2.34), CDI (Weld), JPA / Hibernate, Jackson JSON Provider.\n- **Contenedor**: Apache Tomcat 9.0 con Java EE / Jakarta REST.\n- **Base de Datos**: MySQL / MariaDB (`db_ferregest`).\n- **Formato**: JSON (`application/json`) para peticiones y respuestas.\n\n## Estructura de Carpetas\n1. **Categorías**: Operaciones CRUD completas y consulta de productos asociados.\n2. **Productos**: Operaciones CRUD, filtros por categoría (query param y ruta explícita) y búsqueda por nombre.\n3. **Casos de Error y Validaciones (Rúbrica)**: Pruebas negativas y robustez de validaciones de negocio (400 Bad Request, 404 Not Found, 409 Conflict).\n\n## Variables de Entorno\n- `{{base_url}}`: URL base del servicio REST (por defecto: `http://localhost:8080/ferregest/api`).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080/ferregest/api",
+      "type": "string",
+      "description": "URL base de la API REST de FerreGest"
+    }
+  ],
+  "item": [
+    {
+      "name": "Categorías",
+      "description": "Endpoints para la gestión integral de categorías de productos en FerreGest.",
+      "item": [
+        {
+          "name": "GET Listar todas las categorías",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/ferregest/api/categorias",
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "ferregest",
+                "api",
+                "categorias"
+              ],
+              "protocol": "http",
+              "port": "8080"
+            },
+            "description": "Retorna el listado completo de categorías registradas en FerreGest junto con el conteo calculado en tiempo real (`totalProductos`) de productos asociados a cada categoría.\n\n**Respuesta esperada:** 200 OK con un array JSON de objetos `CategoriaDTO`."
+          },
+          "response": [
+            {
+              "name": "200 OK - Lista de categorías con total de productos",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/ferregest/api/categorias",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "ferregest",
+                    "api",
+                    "categorias"
+                  ],
+                  "protocol": "http",
+                  "port": "8080"
+                },
+                "description": "Retorna el listado completo de categorías registradas en FerreGest junto con el conteo calculado en tiempo real (`totalProductos`) de productos asociados a cada categoría.\n\n**Respuesta esperada:** 200 OK con un array JSON de objetos `CategoriaDTO`."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": 1,\n    \"nombre\": \"Herramientas Manuales\",\n    \"descripcion\": \"Martillos, destornilladores, llaves, alicates y herramientas manuales de taller\",\n    \"totalProductos\": 12\n  },\n  {\n    \"id\": 2,\n    \"nombre\": \"Herramientas Eléctricas\",\n    \"descripcion\": \"Taladros, amoladoras, sierras circulares y rotomartillos\",\n    \"totalProductos\": 8\n  },\n  {\n    \"id\": 3,\n    \"nombre\": \"Pinturas y Acabados\",\n    \"descripcion\": \"Esmaltes, anticorrosivos, selladores, brochas y rodillos\",\n    \"totalProductos\": 5\n  },\n  {\n    \"id\": 4,\n    \"nombre\": \"Materiales Eléctricos\",\n    \"descripcion\": \"Cables conductores, tomacorrientes, interruptores y centros de carga\",\n    \"totalProductos\": 15\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "GET Obtener categoría por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/ferregest/api/categorias/:id",
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "ferregest",
+                "api",
+                "categorias",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "Identificador numérico de la categoría (> 0)"
+                }
+              ],
+              "protocol": "http",
+              "port": "8080"
+            },
+            "description": "Recupera los detalles completos de una categoría específica indicada mediante su ID numérico en la ruta (`/categorias/:id`).\n\n**Parámetros:**\n- `id` (Path variable): Identificador numérico primario (> 0).\n\n**Validaciones:**\n- Si `id <= 0`: Retorna 400 Bad Request.\n- Si la categoría no existe: Retorna 404 Not Found.\n- Si existe: Retorna 200 OK con `CategoriaDTO`."
+          },
+          "response": [
+            {
+              "name": "200 OK - Categoría encontrada",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/ferregest/api/categorias/:id",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "ferregest",
+                    "api",
+                    "categorias",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1",
+                      "description": "Identificador numérico de la categoría (> 0)"
+                    }
+                  ],
+                  "protocol": "http",
+                  "port": "8080"
+                },
+                "description": "Recupera los detalles completos de una categoría específica indicada mediante su ID numérico en la ruta (`/categorias/:id`).\n\n**Parámetros:**\n- `id` (Path variable): Identificador numérico primario (> 0).\n\n**Validaciones:**\n- Si `id <= 0`: Retorna 400 Bad Request.\n- Si la categoría no existe: Retorna 404 Not Found.\n- Si existe: Retorna 200 OK con `CategoriaDTO`."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 1,\n  \"nombre\": \"Herramientas Manuales\",\n  \"descripcion\": \"Martillos, destornilladores, llaves, alicates y herramientas manuales de taller\",\n  \"totalProductos\": 12\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET Listar productos de una categoría",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/ferregest/api/categorias/:id/productos",
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "ferregest",
+                "api",
+                "categorias",
+                ":id",
+                "productos"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "ID de la categoría a consultar"
+                }
+              ],
+              "protocol": "http",
+              "port": "8080"
+            },
+            "description": "Lista todos los productos pertenecientes a una categoría específica (`/categorias/:id/productos`).\n\n**Parámetros:**\n- `id` (Path variable): Identificador de la categoría.\n\n**Validaciones:**\n- Si `id <= 0`: Retorna 400 Bad Request.\n- Si la categoría no existe: Retorna 404 Not Found.\n- Si existe: Retorna 200 OK con arreglo de `ProductoDTO`."
+          },
+          "response": [
+            {
+              "name": "200 OK - Productos asignados a la categoría",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/ferregest/api/categorias/:id/productos",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "ferregest",
+                    "api",
+                    "categorias",
+                    ":id",
+                    "productos"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1",
+                      "description": "ID de la categoría a consultar"
+                    }
+                  ],
+                  "protocol": "http",
+                  "port": "8080"
+                },
+                "description": "Lista todos los productos pertenecientes a una categoría específica (`/categorias/:id/productos`).\n\n**Parámetros:**\n- `id` (Path variable): Identificador de la categoría.\n\n**Validaciones:**\n- Si `id <= 0`: Retorna 400 Bad Request.\n- Si la categoría no existe: Retorna 404 Not Found.\n- Si existe: Retorna 200 OK con arreglo de `ProductoDTO`."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": 101,\n    \"nombre\": \"Martillo de Uña Curva 16oz Mango Fibra\",\n    \"descripcion\": \"Cabeza de acero forjado de alta resistencia y mango ergonómico antideslizante\",\n    \"precio\": 12.5,\n    \"stock\": 25,\n    \"categoriaId\": 1,\n    \"categoriaNombre\": \"Herramientas Manuales\"\n  },\n  {\n    \"id\": 102,\n    \"nombre\": \"Juego de Llaves Combinadas 8-19mm 8 Piezas\",\n    \"descripcion\": \"Acabado cromado vanadio resistente a la corrosión con estuche organizador\",\n    \"precio\": 24.9,\n    \"stock\": 14,\n    \"categoriaId\": 1,\n    \"categoriaNombre\": \"Herramientas Manuales\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "POST Crear nueva categoría",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/ferregest/api/categorias",
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "ferregest",
+                "api",
+                "categorias"
+              ],
+              "protocol": "http",
+              "port": "8080"
+            },
+            "description": "Registra una nueva categoría en el sistema FerreGest.\n\n**Cuerpo de la Petición:**\n- `nombre` (string, obligatorio): Nombre de la categoría (máx. 100 caracteres).\n- `descripcion` (string, opcional): Resumen o alcance de la categoría.\n\n**Validaciones y Reglas:**\n- `nombre` obligatorio y no vacío (400 Bad Request si falla).\n- `nombre` no debe exceder 100 caracteres (400 Bad Request si falla).\n- Unicidad: no puede existir otra categoría con el mismo nombre (409 Conflict si falla).\n\n**Respuesta exitosa:** 201 Created con cabecera `Location` y el `CategoriaDTO` generado.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Fijaciones y Tornillería\",\n  \"descripcion\": \"Pernos, tuercas, arandelas, tarugos y anclajes estructurales\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created - Categoría registrada",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/ferregest/api/categorias",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "ferregest",
+                    "api",
+                    "categorias"
+                  ],
+                  "protocol": "http",
+                  "port": "8080"
+                },
+                "description": "Registra una nueva categoría en el sistema FerreGest.\n\n**Cuerpo de la Petición:**\n- `nombre` (string, obligatorio): Nombre de la categoría (máx. 100 caracteres).\n- `descripcion` (string, opcional): Resumen o alcance de la categoría.\n\n**Validaciones y Reglas:**\n- `nombre` obligatorio y no vacío (400 Bad Request si falla).\n- `nombre` no debe exceder 100 caracteres (400 Bad Request si falla).\n- Unicidad: no puede existir otra categoría con el mismo nombre (409 Conflict si falla).\n\n**Respuesta exitosa:** 201 Created con cabecera `Location` y el `CategoriaDTO` generado.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Fijaciones y Tornillería\",\n  \"descripcion\": \"Pernos, tuercas, arandelas, tarugos y anclajes estructurales\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Location",
+                  "value": "http://localhost:8080/ferregest/api/categorias/5"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 5,\n  \"nombre\": \"Fijaciones y Tornillería\",\n  \"descripcion\": \"Pernos, tuercas, arandelas, tarugos y anclajes estructurales\",\n  \"totalProductos\": 0\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT Actualizar categoría",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/ferregest/api/categorias/:id",
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "ferregest",
+                "api",
+                "categorias",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "ID de la categoría a actualizar"
+                }
+              ],
+              "protocol": "http",
+              "port": "8080"
+            },
+            "description": "Actualiza la información de una categoría existente (`/categorias/:id`).\n\n**Parámetros:**\n- `id` (Path variable): Identificador de la categoría a modificar.\n\n**Cuerpo de la Petición:**\n- `nombre` (string, obligatorio): Nuevo nombre de la categoría.\n- `descripcion` (string, opcional): Nueva descripción.\n\n**Validaciones:**\n- Si `id <= 0`: 400 Bad Request.\n- Si `nombre` es nulo o vacío: 400 Bad Request.\n- Si no existe: 404 Not Found.\n- Si el nombre colisiona con otra categoría existente: 409 Conflict.\n\n**Respuesta exitosa:** 200 OK con el `CategoriaDTO` actualizado.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Herramientas Manuales y de Taller\",\n  \"descripcion\": \"Herramientas manuales de precisión y uso pesado para taller y carpintería\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Categoría actualizada exitosamente",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/ferregest/api/categorias/:id",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "ferregest",
+                    "api",
+                    "categorias",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1",
+                      "description": "ID de la categoría a actualizar"
+                    }
+                  ],
+                  "protocol": "http",
+                  "port": "8080"
+                },
+                "description": "Actualiza la información de una categoría existente (`/categorias/:id`).\n\n**Parámetros:**\n- `id` (Path variable): Identificador de la categoría a modificar.\n\n**Cuerpo de la Petición:**\n- `nombre` (string, obligatorio): Nuevo nombre de la categoría.\n- `descripcion` (string, opcional): Nueva descripción.\n\n**Validaciones:**\n- Si `id <= 0`: 400 Bad Request.\n- Si `nombre` es nulo o vacío: 400 Bad Request.\n- Si no existe: 404 Not Found.\n- Si el nombre colisiona con otra categoría existente: 409 Conflict.\n\n**Respuesta exitosa:** 200 OK con el `CategoriaDTO` actualizado.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Herramientas Manuales y de Taller\",\n  \"descripcion\": \"Herramientas manuales de precisión y uso pesado para taller y carpintería\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 1,\n  \"nombre\": \"Herramientas Manuales y de Taller\",\n  \"descripcion\": \"Herramientas manuales de precisión y uso pesado para taller y carpintería\",\n  \"totalProductos\": 12\n}"
+            }
+          ]
+        },
+        {
+          "name": "DELETE Eliminar categoría",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/ferregest/api/categorias/:id",
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "ferregest",
+                "api",
+                "categorias",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "5",
+                  "description": "ID de la categoría a eliminar"
+                }
+              ],
+              "protocol": "http",
+              "port": "8080"
+            },
+            "description": "Elimina una categoría de forma segura mediante su ID (`/categorias/:id`). Desvincula automáticamente los productos asignados a la misma (fijando `categoria_id = NULL`) para preservar el histórico y la integridad referencial.\n\n**Parámetros:**\n- `id` (Path variable): ID de la categoría a eliminar.\n\n**Validaciones:**\n- Si `id <= 0`: 400 Bad Request.\n- Si no existe: 404 Not Found.\n\n**Respuesta exitosa:** 200 OK con `MensajeRespuesta` detallando el resultado y los productos desvinculados."
+          },
+          "response": [
+            {
+              "name": "200 OK - Categoría eliminada exitosamente",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/ferregest/api/categorias/:id",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "ferregest",
+                    "api",
+                    "categorias",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "5",
+                      "description": "ID de la categoría a eliminar"
+                    }
+                  ],
+                  "protocol": "http",
+                  "port": "8080"
+                },
+                "description": "Elimina una categoría de forma segura mediante su ID (`/categorias/:id`). Desvincula automáticamente los productos asignados a la misma (fijando `categoria_id = NULL`) para preservar el histórico y la integridad referencial.\n\n**Parámetros:**\n- `id` (Path variable): ID de la categoría a eliminar.\n\n**Validaciones:**\n- Si `id <= 0`: 400 Bad Request.\n- Si no existe: 404 Not Found.\n\n**Respuesta exitosa:** 200 OK con `MensajeRespuesta` detallando el resultado y los productos desvinculados."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"exito\": true,\n  \"mensaje\": \"Categoría 'Fijaciones y Tornillería' eliminada exitosamente.\",\n  \"codigo\": 200\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Productos",
+      "description": "Endpoints para la gestión del catálogo de productos e inventario en FerreGest.",
+      "item": [
+        {
+          "name": "GET Listar todos los productos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/ferregest/api/productos",
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "ferregest",
+                "api",
+                "productos"
+              ],
+              "protocol": "http",
+              "port": "8080"
+            },
+            "description": "Retorna el catálogo completo de productos registrados en el inventario de FerreGest.\n\nCada elemento incluye el desacoplamiento DTO con los datos de la categoría asociada (`categoriaId` y `categoriaNombre`).\n\n**Respuesta esperada:** 200 OK con array JSON de `ProductoDTO`."
+          },
+          "response": [
+            {
+              "name": "200 OK - Catálogo completo de productos",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/ferregest/api/productos",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "ferregest",
+                    "api",
+                    "productos"
+                  ],
+                  "protocol": "http",
+                  "port": "8080"
+                },
+                "description": "Retorna el catálogo completo de productos registrados en el inventario de FerreGest.\n\nCada elemento incluye el desacoplamiento DTO con los datos de la categoría asociada (`categoriaId` y `categoriaNombre`).\n\n**Respuesta esperada:** 200 OK con array JSON de `ProductoDTO`."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": 1,\n    \"nombre\": \"Taladro Percutor 1/2 Pulgada 750W\",\n    \"descripcion\": \"Taladro percutor velocidad variable y reversible con mandril de 13mm\",\n    \"precio\": 65.99,\n    \"stock\": 14,\n    \"categoriaId\": 2,\n    \"categoriaNombre\": \"Herramientas Eléctricas\"\n  },\n  {\n    \"id\": 2,\n    \"nombre\": \"Cinta Métrica 5m / 16ft AutoLock\",\n    \"descripcion\": \"Cinta métrica resistente a impactos con escala métrica e imperial\",\n    \"precio\": 6.5,\n    \"stock\": 40,\n    \"categoriaId\": 1,\n    \"categoriaNombre\": \"Herramientas Manuales\"\n  },\n  {\n    \"id\": 3,\n    \"nombre\": \"Pintura Látex Interior Blanca 1 Galón\",\n    \"descripcion\": \"Pintura antihongos lavable de alto rendimiento y secado rápido\",\n    \"precio\": 22.0,\n    \"stock\": 18,\n    \"categoriaId\": 3,\n    \"categoriaNombre\": \"Pinturas y Acabados\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "GET Obtener producto por ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/ferregest/api/productos/:id",
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "ferregest",
+                "api",
+                "productos",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "Identificador numérico del producto (> 0)"
+                }
+              ],
+              "protocol": "http",
+              "port": "8080"
+            },
+            "description": "Obtiene los datos detallados de un producto específico por su clave primaria (`/productos/:id`).\n\n**Parámetros:**\n- `id` (Path variable): Clave primaria del producto.\n\n**Validaciones:**\n- Si `id <= 0`: 400 Bad Request.\n- Si no existe: 404 Not Found.\n- Si existe: 200 OK con `ProductoDTO`."
+          },
+          "response": [
+            {
+              "name": "200 OK - Detalle del producto",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/ferregest/api/productos/:id",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "ferregest",
+                    "api",
+                    "productos",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1",
+                      "description": "Identificador numérico del producto (> 0)"
+                    }
+                  ],
+                  "protocol": "http",
+                  "port": "8080"
+                },
+                "description": "Obtiene los datos detallados de un producto específico por su clave primaria (`/productos/:id`).\n\n**Parámetros:**\n- `id` (Path variable): Clave primaria del producto.\n\n**Validaciones:**\n- Si `id <= 0`: 400 Bad Request.\n- Si no existe: 404 Not Found.\n- Si existe: 200 OK con `ProductoDTO`."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 1,\n  \"nombre\": \"Taladro Percutor 1/2 Pulgada 750W\",\n  \"descripcion\": \"Taladro percutor velocidad variable y reversible con mandril de 13mm\",\n  \"precio\": 65.99,\n  \"stock\": 14,\n  \"categoriaId\": 2,\n  \"categoriaNombre\": \"Herramientas Eléctricas\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET Filtrar productos por categoría (Query param categoriaId)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/ferregest/api/productos?categoriaId=2",
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "ferregest",
+                "api",
+                "productos"
+              ],
+              "query": [
+                {
+                  "key": "categoriaId",
+                  "value": "2",
+                  "description": "ID de la categoría a filtrar"
+                }
+              ],
+              "protocol": "http",
+              "port": "8080"
+            },
+            "description": "Filtra la lista de productos utilizando el parámetro de consulta `categoriaId` en el endpoint `/productos`.\n\n**Query Params:**\n- `categoriaId` (int): ID de la categoría a filtrar (ej. `?categoriaId=2`).\n\n**Respuesta esperada:** 200 OK con la lista de productos pertenecientes a esa categoría."
+          },
+          "response": [
+            {
+              "name": "200 OK - Productos filtrados por query param categoriaId",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/ferregest/api/productos?categoriaId=2",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "ferregest",
+                    "api",
+                    "productos"
+                  ],
+                  "query": [
+                    {
+                      "key": "categoriaId",
+                      "value": "2",
+                      "description": "ID de la categoría a filtrar"
+                    }
+                  ],
+                  "protocol": "http",
+                  "port": "8080"
+                },
+                "description": "Filtra la lista de productos utilizando el parámetro de consulta `categoriaId` en el endpoint `/productos`.\n\n**Query Params:**\n- `categoriaId` (int): ID de la categoría a filtrar (ej. `?categoriaId=2`).\n\n**Respuesta esperada:** 200 OK con la lista de productos pertenecientes a esa categoría."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": 1,\n    \"nombre\": \"Taladro Percutor 1/2 Pulgada 750W\",\n    \"descripcion\": \"Taladro percutor velocidad variable y reversible con mandril de 13mm\",\n    \"precio\": 65.99,\n    \"stock\": 14,\n    \"categoriaId\": 2,\n    \"categoriaNombre\": \"Herramientas Eléctricas\"\n  },\n  {\n    \"id\": 4,\n    \"nombre\": \"Amoladora Angular 4-1/2 Pulgada 850W\",\n    \"descripcion\": \"Esmeriladora angular compacta con guarda protectora y empuñadura lateral\",\n    \"precio\": 48.75,\n    \"stock\": 9,\n    \"categoriaId\": 2,\n    \"categoriaNombre\": \"Herramientas Eléctricas\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "GET Ruta explícita productos por categoría (/categoria/:id)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/ferregest/api/productos/categoria/:categoriaId",
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "ferregest",
+                "api",
+                "productos",
+                "categoria",
+                ":categoriaId"
+              ],
+              "variable": [
+                {
+                  "key": "categoriaId",
+                  "value": "2",
+                  "description": "Identificador numérico de la categoría"
+                }
+              ],
+              "protocol": "http",
+              "port": "8080"
+            },
+            "description": "Ruta REST explícita y semántica (`/productos/categoria/:categoriaId`) para listar todos los productos pertenecientes a una categoría específica.\n\n**Parámetros:**\n- `categoriaId` (Path variable): ID de la categoría.\n\n**Validaciones:**\n- Si `categoriaId <= 0`: 400 Bad Request.\n- Si la categoría no existe en BD: 404 Not Found.\n- Si existe: 200 OK con arreglo de `ProductoDTO`."
+          },
+          "response": [
+            {
+              "name": "200 OK - Productos de la categoría (ruta explícita)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/ferregest/api/productos/categoria/:categoriaId",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "ferregest",
+                    "api",
+                    "productos",
+                    "categoria",
+                    ":categoriaId"
+                  ],
+                  "variable": [
+                    {
+                      "key": "categoriaId",
+                      "value": "2",
+                      "description": "Identificador numérico de la categoría"
+                    }
+                  ],
+                  "protocol": "http",
+                  "port": "8080"
+                },
+                "description": "Ruta REST explícita y semántica (`/productos/categoria/:categoriaId`) para listar todos los productos pertenecientes a una categoría específica.\n\n**Parámetros:**\n- `categoriaId` (Path variable): ID de la categoría.\n\n**Validaciones:**\n- Si `categoriaId <= 0`: 400 Bad Request.\n- Si la categoría no existe en BD: 404 Not Found.\n- Si existe: 200 OK con arreglo de `ProductoDTO`."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": 1,\n    \"nombre\": \"Taladro Percutor 1/2 Pulgada 750W\",\n    \"descripcion\": \"Taladro percutor velocidad variable y reversible con mandril de 13mm\",\n    \"precio\": 65.99,\n    \"stock\": 14,\n    \"categoriaId\": 2,\n    \"categoriaNombre\": \"Herramientas Eléctricas\"\n  },\n  {\n    \"id\": 4,\n    \"nombre\": \"Amoladora Angular 4-1/2 Pulgada 850W\",\n    \"descripcion\": \"Esmeriladora angular compacta con guarda protectora y empuñadura lateral\",\n    \"precio\": 48.75,\n    \"stock\": 9,\n    \"categoriaId\": 2,\n    \"categoriaNombre\": \"Herramientas Eléctricas\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "GET Buscar productos por nombre (Query param q)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/ferregest/api/productos/buscar?q=Taladro",
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "ferregest",
+                "api",
+                "productos",
+                "buscar"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Taladro",
+                  "description": "Texto o término parcial a buscar en el nombre del producto"
+                }
+              ],
+              "protocol": "http",
+              "port": "8080"
+            },
+            "description": "Busca productos por coincidencia de texto en el nombre utilizando la ruta dedicada `/productos/buscar`.\n\n**Query Params:**\n- `q` (string): Cadena a buscar (insensible a mayúsculas/minúsculas). También se admite el alias `nombre`.\n\n**Comportamiento:** Si no se suministra texto, retorna todos los productos del catálogo.\n\n**Respuesta:** 200 OK con arreglo JSON de `ProductoDTO` que cumplen con el filtro."
+          },
+          "response": [
+            {
+              "name": "200 OK - Resultados de búsqueda por nombre",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/ferregest/api/productos/buscar?q=Taladro",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "ferregest",
+                    "api",
+                    "productos",
+                    "buscar"
+                  ],
+                  "query": [
+                    {
+                      "key": "q",
+                      "value": "Taladro",
+                      "description": "Texto o término parcial a buscar en el nombre del producto"
+                    }
+                  ],
+                  "protocol": "http",
+                  "port": "8080"
+                },
+                "description": "Busca productos por coincidencia de texto en el nombre utilizando la ruta dedicada `/productos/buscar`.\n\n**Query Params:**\n- `q` (string): Cadena a buscar (insensible a mayúsculas/minúsculas). También se admite el alias `nombre`.\n\n**Comportamiento:** Si no se suministra texto, retorna todos los productos del catálogo.\n\n**Respuesta:** 200 OK con arreglo JSON de `ProductoDTO` que cumplen con el filtro."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": 1,\n    \"nombre\": \"Taladro Percutor 1/2 Pulgada 750W\",\n    \"descripcion\": \"Taladro percutor velocidad variable y reversible con mandril de 13mm\",\n    \"precio\": 65.99,\n    \"stock\": 14,\n    \"categoriaId\": 2,\n    \"categoriaNombre\": \"Herramientas Eléctricas\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "POST Crear nuevo producto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/ferregest/api/productos",
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "ferregest",
+                "api",
+                "productos"
+              ],
+              "protocol": "http",
+              "port": "8080"
+            },
+            "description": "Registra un nuevo producto en el catálogo general de inventario.\n\n**Cuerpo de la Petición (JSON):**\n- `nombre` (string, obligatorio): Nombre del producto (máx. 150 caracteres).\n- `descripcion` (string, opcional): Características y detalles técnicos.\n- `precio` (double, obligatorio): Precio de venta mayor que 0.00.\n- `stock` (int, obligatorio): Cantidad de existencias (>= 0).\n- `categoriaId` (int, opcional): ID de categoría a la que pertenece el producto.\n\n**Validaciones de Rúbrica:**\n- `nombre` no vacío y <= 150 caracteres (400 si falla).\n- `precio` > 0 y número finito (400 si falla).\n- `stock` >= 0 (400 si falla).\n- `categoriaId` debe existir en BD si se especifica (400 si la categoría no existe).\n\n**Respuesta exitosa:** 201 Created con cabecera `Location` y el `ProductoDTO` creado.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Sierra Circular de Mano 7-1/4 Pulgada 1800W\",\n  \"descripcion\": \"Sierra circular con guía paralela, disco de carburo y base de aluminio\",\n  \"precio\": 115.5,\n  \"stock\": 12,\n  \"categoriaId\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created - Producto registrado exitosamente",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/ferregest/api/productos",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "ferregest",
+                    "api",
+                    "productos"
+                  ],
+                  "protocol": "http",
+                  "port": "8080"
+                },
+                "description": "Registra un nuevo producto en el catálogo general de inventario.\n\n**Cuerpo de la Petición (JSON):**\n- `nombre` (string, obligatorio): Nombre del producto (máx. 150 caracteres).\n- `descripcion` (string, opcional): Características y detalles técnicos.\n- `precio` (double, obligatorio): Precio de venta mayor que 0.00.\n- `stock` (int, obligatorio): Cantidad de existencias (>= 0).\n- `categoriaId` (int, opcional): ID de categoría a la que pertenece el producto.\n\n**Validaciones de Rúbrica:**\n- `nombre` no vacío y <= 150 caracteres (400 si falla).\n- `precio` > 0 y número finito (400 si falla).\n- `stock` >= 0 (400 si falla).\n- `categoriaId` debe existir en BD si se especifica (400 si la categoría no existe).\n\n**Respuesta exitosa:** 201 Created con cabecera `Location` y el `ProductoDTO` creado.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Sierra Circular de Mano 7-1/4 Pulgada 1800W\",\n  \"descripcion\": \"Sierra circular con guía paralela, disco de carburo y base de aluminio\",\n  \"precio\": 115.5,\n  \"stock\": 12,\n  \"categoriaId\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Location",
+                  "value": "http://localhost:8080/ferregest/api/productos/5"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 5,\n  \"nombre\": \"Sierra Circular de Mano 7-1/4 Pulgada 1800W\",\n  \"descripcion\": \"Sierra circular con guía paralela, disco de carburo y base de aluminio\",\n  \"precio\": 115.5,\n  \"stock\": 12,\n  \"categoriaId\": 2,\n  \"categoriaNombre\": \"Herramientas Eléctricas\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT Actualizar producto",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/ferregest/api/productos/:id",
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "ferregest",
+                "api",
+                "productos",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "1",
+                  "description": "ID del producto a modificar"
+                }
+              ],
+              "protocol": "http",
+              "port": "8080"
+            },
+            "description": "Actualiza la información completa de un producto existente (`/productos/:id`).\n\n**Parámetros:**\n- `id` (Path variable): Identificador del producto a actualizar.\n\n**Cuerpo de la Petición:**\n- `nombre`, `descripcion`, `precio`, `stock`, `categoriaId`.\n\n**Validaciones:**\n- Si `id <= 0`: 400 Bad Request.\n- Si los datos son inválidos (precio negativo, nombre vacío, etc.): 400 Bad Request.\n- Si el producto no existe: 404 Not Found.\n- Si la categoría indicada no existe: 400 Bad Request.\n\n**Respuesta exitosa:** 200 OK con el `ProductoDTO` actualizado.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Taladro Percutor Industrial 1/2 Pulgada 850W Pro\",\n  \"descripcion\": \"Versión profesional para trabajo continuo con mandril de acero reforzado y maletín\",\n  \"precio\": 78.9,\n  \"stock\": 15,\n  \"categoriaId\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK - Producto actualizado exitosamente",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/ferregest/api/productos/:id",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "ferregest",
+                    "api",
+                    "productos",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "1",
+                      "description": "ID del producto a modificar"
+                    }
+                  ],
+                  "protocol": "http",
+                  "port": "8080"
+                },
+                "description": "Actualiza la información completa de un producto existente (`/productos/:id`).\n\n**Parámetros:**\n- `id` (Path variable): Identificador del producto a actualizar.\n\n**Cuerpo de la Petición:**\n- `nombre`, `descripcion`, `precio`, `stock`, `categoriaId`.\n\n**Validaciones:**\n- Si `id <= 0`: 400 Bad Request.\n- Si los datos son inválidos (precio negativo, nombre vacío, etc.): 400 Bad Request.\n- Si el producto no existe: 404 Not Found.\n- Si la categoría indicada no existe: 400 Bad Request.\n\n**Respuesta exitosa:** 200 OK con el `ProductoDTO` actualizado.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Taladro Percutor Industrial 1/2 Pulgada 850W Pro\",\n  \"descripcion\": \"Versión profesional para trabajo continuo con mandril de acero reforzado y maletín\",\n  \"precio\": 78.9,\n  \"stock\": 15,\n  \"categoriaId\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 1,\n  \"nombre\": \"Taladro Percutor Industrial 1/2 Pulgada 850W Pro\",\n  \"descripcion\": \"Versión profesional para trabajo continuo con mandril de acero reforzado y maletín\",\n  \"precio\": 78.9,\n  \"stock\": 15,\n  \"categoriaId\": 2,\n  \"categoriaNombre\": \"Herramientas Eléctricas\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "DELETE Eliminar producto",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/ferregest/api/productos/:id",
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "ferregest",
+                "api",
+                "productos",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "5",
+                  "description": "ID del producto a eliminar"
+                }
+              ],
+              "protocol": "http",
+              "port": "8080"
+            },
+            "description": "Elimina permanentemente un producto del catálogo por su ID (`/productos/:id`).\n\n**Parámetros:**\n- `id` (Path variable): Clave primaria del producto.\n\n**Validaciones:**\n- Si `id <= 0`: 400 Bad Request.\n- Si el producto no existe: 404 Not Found.\n\n**Respuesta exitosa:** 200 OK con `MensajeRespuesta` confirmando el borrado del registro."
+          },
+          "response": [
+            {
+              "name": "200 OK - Producto eliminado exitosamente",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/ferregest/api/productos/:id",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "ferregest",
+                    "api",
+                    "productos",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "5",
+                      "description": "ID del producto a eliminar"
+                    }
+                  ],
+                  "protocol": "http",
+                  "port": "8080"
+                },
+                "description": "Elimina permanentemente un producto del catálogo por su ID (`/productos/:id`).\n\n**Parámetros:**\n- `id` (Path variable): Clave primaria del producto.\n\n**Validaciones:**\n- Si `id <= 0`: 400 Bad Request.\n- Si el producto no existe: 404 Not Found.\n\n**Respuesta exitosa:** 200 OK con `MensajeRespuesta` confirmando el borrado del registro."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"exito\": true,\n  \"mensaje\": \"Producto 'Sierra Circular de Mano 7-1/4 Pulgada 1800W' (ID: 5) eliminado exitosamente\",\n  \"codigo\": 200\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Casos de Error y Validaciones (Rúbrica)",
+      "description": "Casos de prueba negativos y validaciones de robustez según la rúbrica de evaluación (códigos 400, 404 y 409).",
+      "item": [
+        {
+          "name": "GET Producto Inexistente (404 Not Found)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/ferregest/api/productos/:id",
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "ferregest",
+                "api",
+                "productos",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "999999",
+                  "description": "ID inexistente en base de datos"
+                }
+              ],
+              "protocol": "http",
+              "port": "8080"
+            },
+            "description": "Verifica que el servicio responda con código HTTP `404 Not Found` cuando se solicita un producto que no existe en la base de datos.\n\n**Rúbrica evaluada:** Manejo adecuado de códigos HTTP y estructura estándar `MensajeRespuesta`."
+          },
+          "response": [
+            {
+              "name": "404 Not Found - Producto no encontrado",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/ferregest/api/productos/:id",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "ferregest",
+                    "api",
+                    "productos",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "999999",
+                      "description": "ID inexistente en base de datos"
+                    }
+                  ],
+                  "protocol": "http",
+                  "port": "8080"
+                },
+                "description": "Verifica que el servicio responda con código HTTP `404 Not Found` cuando se solicita un producto que no existe en la base de datos.\n\n**Rúbrica evaluada:** Manejo adecuado de códigos HTTP y estructura estándar `MensajeRespuesta`."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"exito\": false,\n  \"mensaje\": \"No se encontró ningún producto con el ID 999999\",\n  \"codigo\": 404\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET Categoría Inexistente (404 Not Found)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/ferregest/api/categorias/:id",
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "ferregest",
+                "api",
+                "categorias",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "999999",
+                  "description": "ID inexistente en base de datos"
+                }
+              ],
+              "protocol": "http",
+              "port": "8080"
+            },
+            "description": "Verifica que el servicio responda con código HTTP `404 Not Found` cuando se intenta obtener una categoría con un ID inexistente.\n\n**Rúbrica evaluada:** Validación de entidad inexistente y respuesta en formato JSON estándar."
+          },
+          "response": [
+            {
+              "name": "404 Not Found - Categoría no encontrada",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/ferregest/api/categorias/:id",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "ferregest",
+                    "api",
+                    "categorias",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "999999",
+                      "description": "ID inexistente en base de datos"
+                    }
+                  ],
+                  "protocol": "http",
+                  "port": "8080"
+                },
+                "description": "Verifica que el servicio responda con código HTTP `404 Not Found` cuando se intenta obtener una categoría con un ID inexistente.\n\n**Rúbrica evaluada:** Validación de entidad inexistente y respuesta en formato JSON estándar."
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"exito\": false,\n  \"mensaje\": \"No se encontró ninguna categoría con el ID 999999\",\n  \"codigo\": 404\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST Categoría Nombre Vacío (400 Bad Request)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/ferregest/api/categorias",
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "ferregest",
+                "api",
+                "categorias"
+              ],
+              "protocol": "http",
+              "port": "8080"
+            },
+            "description": "Prueba la validación del campo obligatorio `nombre` en categorías. Se envía un valor vacío o compuesto de espacios en blanco.\n\n**Rúbrica evaluada:** Validación de campos requeridos, retornando `400 Bad Request` sin persistir datos erróneos.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"\",\n  \"descripcion\": \"Intento de registro con nombre vacío para verificar validación\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "400 Bad Request - Nombre de categoría obligatorio",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/ferregest/api/categorias",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "ferregest",
+                    "api",
+                    "categorias"
+                  ],
+                  "protocol": "http",
+                  "port": "8080"
+                },
+                "description": "Prueba la validación del campo obligatorio `nombre` en categorías. Se envía un valor vacío o compuesto de espacios en blanco.\n\n**Rúbrica evaluada:** Validación de campos requeridos, retornando `400 Bad Request` sin persistir datos erróneos.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"\",\n  \"descripcion\": \"Intento de registro con nombre vacío para verificar validación\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"exito\": false,\n  \"mensaje\": \"El nombre de la categoría es obligatorio y no puede estar vacío\",\n  \"codigo\": 400\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST Categoría Nombre Duplicado (409 Conflict)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/ferregest/api/categorias",
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "ferregest",
+                "api",
+                "categorias"
+              ],
+              "protocol": "http",
+              "port": "8080"
+            },
+            "description": "Prueba la regla de unicidad en nombres de categorías. Cuando se intenta registrar una categoría con un nombre idéntico a una ya existente, el sistema debe responder `409 Conflict`.\n\n**Rúbrica evaluada:** Integridad y reglas de unicidad en la capa de negocio.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Herramientas Manuales\",\n  \"descripcion\": \"Intento de creación con un nombre de categoría que ya existe\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "409 Conflict - Nombre de categoría duplicado",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/ferregest/api/categorias",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "ferregest",
+                    "api",
+                    "categorias"
+                  ],
+                  "protocol": "http",
+                  "port": "8080"
+                },
+                "description": "Prueba la regla de unicidad en nombres de categorías. Cuando se intenta registrar una categoría con un nombre idéntico a una ya existente, el sistema debe responder `409 Conflict`.\n\n**Rúbrica evaluada:** Integridad y reglas de unicidad en la capa de negocio.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Herramientas Manuales\",\n  \"descripcion\": \"Intento de creación con un nombre de categoría que ya existe\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"exito\": false,\n  \"mensaje\": \"Ya existe una categoría registrada con el nombre 'Herramientas Manuales'\",\n  \"codigo\": 409\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST Producto Precio Negativo o Cero (400 Bad Request)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/ferregest/api/productos",
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "ferregest",
+                "api",
+                "productos"
+              ],
+              "protocol": "http",
+              "port": "8080"
+            },
+            "description": "Prueba la validación del atributo numérico `precio`. Un producto no puede ser registrado con un precio menor o igual a cero (`precio <= 0`).\n\n**Rúbrica evaluada:** Validación de tipos y rangos de datos en la entidad Producto (400 Bad Request).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Sierra Caladora 500W\",\n  \"descripcion\": \"Sierra con precio inválido negativo\",\n  \"precio\": -15.5,\n  \"stock\": 10,\n  \"categoriaId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "400 Bad Request - Precio menor o igual a cero",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/ferregest/api/productos",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "ferregest",
+                    "api",
+                    "productos"
+                  ],
+                  "protocol": "http",
+                  "port": "8080"
+                },
+                "description": "Prueba la validación del atributo numérico `precio`. Un producto no puede ser registrado con un precio menor o igual a cero (`precio <= 0`).\n\n**Rúbrica evaluada:** Validación de tipos y rangos de datos en la entidad Producto (400 Bad Request).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Sierra Caladora 500W\",\n  \"descripcion\": \"Sierra con precio inválido negativo\",\n  \"precio\": -15.5,\n  \"stock\": 10,\n  \"categoriaId\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"exito\": false,\n  \"mensaje\": \"El precio del producto debe ser un número válido mayor que cero\",\n  \"codigo\": 400\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST Producto Nombre Vacío (400 Bad Request)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/ferregest/api/productos",
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "ferregest",
+                "api",
+                "productos"
+              ],
+              "protocol": "http",
+              "port": "8080"
+            },
+            "description": "Prueba la validación obligatoria del nombre del producto. Si se envía en blanco o nulo, el servicio rechaza la solicitud con `400 Bad Request`.\n\n**Rúbrica evaluada:** Campos obligatorios y validación estricta de cadenas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"   \",\n  \"descripcion\": \"Producto con nombre en blanco para verificar validación\",\n  \"precio\": 25.0,\n  \"stock\": 5,\n  \"categoriaId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "400 Bad Request - Nombre del producto vacío",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/ferregest/api/productos",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "ferregest",
+                    "api",
+                    "productos"
+                  ],
+                  "protocol": "http",
+                  "port": "8080"
+                },
+                "description": "Prueba la validación obligatoria del nombre del producto. Si se envía en blanco o nulo, el servicio rechaza la solicitud con `400 Bad Request`.\n\n**Rúbrica evaluada:** Campos obligatorios y validación estricta de cadenas.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"   \",\n  \"descripcion\": \"Producto con nombre en blanco para verificar validación\",\n  \"precio\": 25.0,\n  \"stock\": 5,\n  \"categoriaId\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"exito\": false,\n  \"mensaje\": \"El nombre del producto es obligatorio y no puede estar vacío\",\n  \"codigo\": 400\n}"
+            }
+          ]
+        },
+        {
+          "name": "POST Producto Categoría Inexistente (400 Bad Request)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/ferregest/api/productos",
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "ferregest",
+                "api",
+                "productos"
+              ],
+              "protocol": "http",
+              "port": "8080"
+            },
+            "description": "Prueba la integridad referencial de la relación Producto -> Categoría. Si el cliente envía un `categoriaId` que no existe en la base de datos, el backend lo intercepta y responde `400 Bad Request`.\n\n**Rúbrica evaluada:** Validación de claves foráneas y relaciones entre entidades.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Nivel Láser Autonivelante 360\",\n  \"descripcion\": \"Producto asociado a un ID de categoría inexistente en BD\",\n  \"precio\": 89.0,\n  \"stock\": 12,\n  \"categoriaId\": 999999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "400 Bad Request - Categoría referenciada no existe",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/ferregest/api/productos",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "ferregest",
+                    "api",
+                    "productos"
+                  ],
+                  "protocol": "http",
+                  "port": "8080"
+                },
+                "description": "Prueba la integridad referencial de la relación Producto -> Categoría. Si el cliente envía un `categoriaId` que no existe en la base de datos, el backend lo intercepta y responde `400 Bad Request`.\n\n**Rúbrica evaluada:** Validación de claves foráneas y relaciones entre entidades.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Nivel Láser Autonivelante 360\",\n  \"descripcion\": \"Producto asociado a un ID de categoría inexistente en BD\",\n  \"precio\": 89.0,\n  \"stock\": 12,\n  \"categoriaId\": 999999\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"exito\": false,\n  \"mensaje\": \"La categoría indicada (ID 999999) no existe\",\n  \"codigo\": 400\n}"
+            }
+          ]
+        },
+        {
+          "name": "PUT Producto ID Negativo (400 Bad Request)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:8080/ferregest/api/productos/:id",
+              "host": [
+                "localhost"
+              ],
+              "path": [
+                "ferregest",
+                "api",
+                "productos",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "-5",
+                  "description": "ID negativo inválido para probar la validación"
+                }
+              ],
+              "protocol": "http",
+              "port": "8080"
+            },
+            "description": "Prueba la validación de parámetros de ruta (`@PathParam(\"id\")`). Cuando el cliente suministra un identificador no positivo (`id <= 0`), la API responde inmediatamente `400 Bad Request` sin ejecutar consultas SQL innecesarias.\n\n**Rúbrica evaluada:** Validación de parámetros en la ruta HTTP.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Martillo de Bola 12oz\",\n  \"descripcion\": \"Intento de actualización con ID negativo en el Path\",\n  \"precio\": 9.99,\n  \"stock\": 10,\n  \"categoriaId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "400 Bad Request - ID de producto menor o igual a cero",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:8080/ferregest/api/productos/:id",
+                  "host": [
+                    "localhost"
+                  ],
+                  "path": [
+                    "ferregest",
+                    "api",
+                    "productos",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "-5",
+                      "description": "ID negativo inválido para probar la validación"
+                    }
+                  ],
+                  "protocol": "http",
+                  "port": "8080"
+                },
+                "description": "Prueba la validación de parámetros de ruta (`@PathParam(\"id\")`). Cuando el cliente suministra un identificador no positivo (`id <= 0`), la API responde inmediatamente `400 Bad Request` sin ejecutar consultas SQL innecesarias.\n\n**Rúbrica evaluada:** Validación de parámetros en la ruta HTTP.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Martillo de Bola 12oz\",\n  \"descripcion\": \"Intento de actualización con ID negativo en el Path\",\n  \"precio\": 9.99,\n  \"stock\": 10,\n  \"categoriaId\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"exito\": false,\n  \"mensaje\": \"El ID del producto debe ser un número entero mayor que cero\",\n  \"codigo\": 400\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -200,4 +200,18 @@ public class CategoriaBean implements Serializable {
     public void setListaCategorias(List<Categoria> listaCategorias) {
         this.listaCategorias = listaCategorias;
     }
+
+    /**
+     * Retorna la cantidad de productos asociados a una categoría dada.
+     * Facilita el enlace de datos en la vista categorias.xhtml.
+     *
+     * @param id Identificador de la categoría
+     * @return Conteo de productos vinculados
+     */
+    public long contarProductos(int id) {
+        if (categoriaDAO == null) {
+            categoriaDAO = new CategoriaDAO();
+        }
+        return categoriaDAO.contarProductos(id);
+    }
 }

@@ -19,6 +19,8 @@
         <!-- Clases de Entidad mapeadas en JPA -->
         <class>com.ferregest.model.Categoria</class>
         <class>com.ferregest.model.Producto</class>
+        <class>com.ferregest.model.Rol</class>
+        <class>com.ferregest.model.Usuario</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
         
         <properties>

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
+      xmlns:pt="http://xmlns.jcp.org/jsf/passthrough">
+
+<h:head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>FerreGest - Reportes y Analítica</title>
+
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+    <!-- Hoja de Estilos Corporativa -->
+    <h:outputStylesheet library="css" name="estilos.css"/>
+</h:head>
+
+<h:body>
+
+    <div class="d-flex">
+
+        <!-- ========================================== -->
+        <!-- SIDEBAR DE NAVEGACIÓN MODERNA               -->
+        <!-- ========================================== -->
+        <aside class="sidebar">
+
+            <div class="sidebar-brand">
+                <div class="sidebar-brand-icon">
+                    <i class="bi bi-tools"></i>
+                </div>
+                <div class="sidebar-brand-text">
+                    <h2>Ferre<span>Gest</span></h2>
+                    <p>Gestión de Inventario</p>
+                </div>
+            </div>
+
+            <nav class="sidebar-menu">
+
+                <div class="menu-section-label">Principal</div>
+
+                <a href="#{request.contextPath}/index.xhtml" class="menu-item">
+                    <span class="menu-icon"><i class="bi bi-speedometer2"></i></span>
+                    <span>Inicio</span>
+                </a>
+
+                <div class="menu-section-label">Inventario</div>
+
+                <a href="#{request.contextPath}/productos.xhtml" class="menu-item">
+                    <span class="menu-icon"><i class="bi bi-box-seam"></i></span>
+                    <span>Productos</span>
+                </a>
+
+                <a href="#{request.contextPath}/categorias.xhtml" class="menu-item">
+                    <span class="menu-icon"><i class="bi bi-tags"></i></span>
+                    <span>Categorías</span>
+                </a>
+
+                <div class="menu-section-label">Analítica &amp; API</div>
+
+                <a href="#{request.contextPath}/reportes.xhtml" class="menu-item active">
+                    <span class="menu-icon"><i class="bi bi-bar-chart-line"></i></span>
+                    <span>Reportes</span>
+                    <span class="badge bg-danger rounded-pill">#{reporteBean.totalStockBajo}</span>
+                </a>
+
+                <a href="#{request.contextPath}/cliente/index.html" class="menu-item">
+                    <span class="menu-icon"><i class="bi bi-cloud-arrow-down"></i></span>
+                    <span>Cliente REST</span>
+                </a>
+
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile-card">
+                    <div class="user-profile-info">
+                        <div class="user-avatar">
+                            #{authBean.username.substring(0, 1).toUpperCase()}
+                        </div>
+                        <div class="user-details">
+                            <p class="user-name" title="#{authBean.usuarioAutenticado}">
+                                #{authBean.nombreCompleto}
+                            </p>
+                            <span class="user-role-badge #{authBean.esAdmin ? 'user-role-admin' : 'user-role-vendedor'}">
+                                #{authBean.rol}
+                            </span>
+                        </div>
+                    </div>
+                    <form action="#{request.contextPath}/logout" method="post" class="m-0">
+                        <button type="submit" class="btn-sidebar-logout">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span>Cerrar Sesión</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- ========================================== -->
+        <!-- CONTENIDO PRINCIPAL                        -->
+        <!-- ========================================== -->
+        <main class="main-content">
+
+            <!-- Topbar con Acciones de Actualizar e Imprimir -->
+            <header class="topbar">
+                <div class="topbar-header">
+                    <h1>
+                        <i class="bi bi-graph-up text-primary"></i>
+                        <span>Reportes y Analítica de Negocio</span>
+                    </h1>
+                    <p>Métricas clave consolidadas, valorización económica de existencias y alertas de reposición.</p>
+                </div>
+                <div class="topbar-actions">
+                    <h:form id="formRecargar" styleClass="d-inline">
+                        <h:commandButton value="↻ Sincronizar Datos"
+                                         action="#{reporteBean.recargar}"
+                                         styleClass="btn btn-outline-primary btn-sm">
+                            <f:ajax render=":mensajes :panelKpis :panelStockBajo :panelCategorias"/>
+                        </h:commandButton>
+                    </h:form>
+
+                    <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">
+                        <i class="bi bi-printer me-1"></i>
+                        <span>Imprimir Reporte</span>
+                    </button>
+                </div>
+            </header>
+
+            <div class="container-fluid px-4">
+
+                <!-- PANEL DE MENSAJES -->
+                <h:panelGroup id="mensajes" layout="block">
+                    <h:messages globalOnly="true"
+                                showSummary="true"
+                                showDetail="true"
+                                styleClass="list-unstyled mb-4"
+                                infoClass="alert alert-success d-flex align-items-center py-2 px-3 shadow-sm border-success-subtle"
+                                warnClass="alert alert-warning d-flex align-items-center py-2 px-3 shadow-sm border-warning-subtle"
+                                errorClass="alert alert-danger d-flex align-items-center py-2 px-3 shadow-sm border-danger-subtle"
+                                fatalClass="alert alert-danger d-flex align-items-center py-2 px-3 shadow-sm border-danger-subtle"/>
+                </h:panelGroup>
+
+                <!-- ========================================== -->
+                <!-- TARJETAS DE KPIS PRINCIPALES               -->
+                <!-- ========================================== -->
+                <h:panelGroup id="panelKpis" layout="block" styleClass="kpi-grid">
+
+                    <!-- KPI 1: Total Productos -->
+                    <div class="kpi-card kpi-blue">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Total Productos</span>
+                            <div class="kpi-icon-wrapper kpi-icon-blue">
+                                <i class="bi bi-box-seam"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-value">#{reporteBean.totalProductos}</div>
+                        <p class="kpi-caption">
+                            <i class="bi bi-check2-circle text-primary"></i>
+                            <span>Artículos en base de datos</span>
+                        </p>
+                    </div>
+
+                    <!-- KPI 2: Total Categorías -->
+                    <div class="kpi-card kpi-cyan">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Categorías Activas</span>
+                            <div class="kpi-icon-wrapper kpi-icon-cyan">
+                                <i class="bi bi-tags"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-value">#{reporteBean.totalCategorias}</div>
+                        <p class="kpi-caption">
+                            <i class="bi bi-folder-check text-info"></i>
+                            <span>Familias registradas</span>
+                        </p>
+                    </div>
+
+                    <!-- KPI 3: Unidades en Existencia -->
+                    <div class="kpi-card kpi-green">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Unidades Físicas</span>
+                            <div class="kpi-icon-wrapper kpi-icon-green">
+                                <i class="bi bi-layers"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-value text-success">#{reporteBean.totalStockUnidades}</div>
+                        <p class="kpi-caption">
+                            <i class="bi bi-box text-success"></i>
+                            <span>Total unidades en bodega</span>
+                        </p>
+                    </div>
+
+                    <!-- KPI 4: Valor del Inventario -->
+                    <div class="kpi-card kpi-amber">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Valorización Total</span>
+                            <div class="kpi-icon-wrapper kpi-icon-amber">
+                                <i class="bi bi-currency-dollar"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-value text-dark">#{reporteBean.valorTotalInventarioFormateado}</div>
+                        <p class="kpi-caption">
+                            <i class="bi bi-graph-up-arrow text-warning"></i>
+                            <span>(Precio x Stock) acumulado</span>
+                        </p>
+                    </div>
+
+                    <!-- KPI 5: Stock Crítico -->
+                    <div class="kpi-card kpi-red">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Stock Crítico</span>
+                            <div class="kpi-icon-wrapper kpi-icon-red">
+                                <i class="bi bi-exclamation-triangle"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-value text-danger">#{reporteBean.totalStockBajo}</div>
+                        <p class="kpi-caption">
+                            <i class="bi bi-bell text-danger"></i>
+                            <span>Requieren orden de compra</span>
+                        </p>
+                    </div>
+
+                </h:panelGroup>
+
+                <!-- ========================================== -->
+                <!-- TABLAS ANALÍTICAS DEL NEGOCIO              -->
+                <!-- ========================================== -->
+                <div class="row g-4 mb-4">
+
+                    <!-- TABLA 1: PRODUCTOS EN STOCK BAJO (COL-LG-7) -->
+                    <div class="col-lg-7">
+                        <div class="card shadow-sm border-0 h-100">
+                            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                <div>
+                                    <h5 class="card-title mb-0 fw-bold text-danger">
+                                        <i class="bi bi-exclamation-octagon-fill me-1"></i>
+                                        Alerta de Stock Crítico
+                                    </h5>
+                                    <small class="text-muted">Artículos con inventario menor al umbral configurable</small>
+                                </div>
+
+                                <!-- Formulario de Umbral de Filtro AJAX -->
+                                <h:form id="formFiltroStock" styleClass="d-flex align-items-center gap-2">
+                                    <span class="small fw-semibold text-secondary">Límite:</span>
+                                    <h:inputText value="#{reporteBean.limiteStockBajo}"
+                                                 styleClass="form-control form-control-sm text-center fw-bold"
+                                                 style="width: 70px;"
+                                                 pt:type="number"
+                                                 pt:min="1"/>
+                                    <h:commandButton value="Filtrar"
+                                                     action="#{reporteBean.filtrarStockBajo}"
+                                                     styleClass="btn btn-sm btn-outline-danger">
+                                        <f:ajax execute="@form" render=":mensajes :panelStockBajo"/>
+                                    </h:commandButton>
+                                </h:form>
+                            </div>
+
+                            <div class="card-body p-0">
+                                <h:panelGroup id="panelStockBajo" layout="block">
+
+                                    <div class="table-responsive" rendered="#{not empty reporteBean.productosStockBajo}">
+                                        <h:dataTable value="#{reporteBean.productosStockBajo}"
+                                                     var="prod"
+                                                     styleClass="table table-hover align-middle mb-0"
+                                                     rendered="#{not empty reporteBean.productosStockBajo}">
+
+                                            <h:column headerClass="ps-4" footerClass="ps-4">
+                                                <f:facet name="header">ID</f:facet>
+                                                <span class="ps-2 fw-bold text-secondary">##{prod.id}</span>
+                                            </h:column>
+
+                                            <h:column>
+                                                <f:facet name="header">Producto</f:facet>
+                                                <div class="fw-semibold text-dark">#{prod.nombre}</div>
+                                            </h:column>
+
+                                            <h:column>
+                                                <f:facet name="header">Categoría</f:facet>
+                                                <span class="badge-category">
+                                                    <i class="bi bi-tag text-primary"></i>
+                                                    #{prod.categoriaNombre}
+                                                </span>
+                                            </h:column>
+
+                                            <h:column headerClass="text-end" footerClass="text-end">
+                                                <f:facet name="header"><span class="d-block text-end">Precio</span></f:facet>
+                                                <div class="text-end fw-semibold text-dark">$#{prod.precio}</div>
+                                            </h:column>
+
+                                            <h:column headerClass="text-center" footerClass="text-center">
+                                                <f:facet name="header"><span class="d-block text-center">Stock</span></f:facet>
+                                                <div class="text-center">
+                                                    <span class="badge-stock #{prod.stock eq 0 ? 'badge-stock-out' : 'badge-stock-low'}">
+                                                        #{prod.stock} uds.
+                                                    </span>
+                                                </div>
+                                            </h:column>
+
+                                            <h:column headerClass="pe-4 text-center" footerClass="pe-4 text-center">
+                                                <f:facet name="header"><span class="d-block text-center pe-2">Estado</span></f:facet>
+                                                <div class="text-center pe-2">
+                                                    <span class="badge #{prod.stock eq 0 ? 'bg-danger' : 'bg-warning text-dark'} px-2 py-1">
+                                                        #{prod.stock eq 0 ? 'Agotado' : 'Crítico'}
+                                                    </span>
+                                                </div>
+                                            </h:column>
+
+                                        </h:dataTable>
+                                    </div>
+
+                                    <h:panelGroup layout="block"
+                                                  styleClass="empty-state py-5"
+                                                  rendered="#{empty reporteBean.productosStockBajo}">
+                                        <div class="empty-icon text-success">
+                                            <i class="bi bi-shield-check"></i>
+                                        </div>
+                                        <h5>Stock en niveles óptimos</h5>
+                                        <p>No se encontraron productos por debajo de #{reporteBean.limiteStockBajo} unidades.</p>
+                                    </h:panelGroup>
+
+                                </h:panelGroup>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TABLA 2: DESGLOSE POR CATEGORÍA (COL-LG-5) -->
+                    <div class="col-lg-5">
+                        <div class="card shadow-sm border-0 h-100">
+                            <div class="card-header bg-white py-3">
+                                <h5 class="card-title mb-0 fw-bold text-primary">
+                                    <i class="bi bi-pie-chart-fill me-1"></i>
+                                    Desglose por Categoría
+                                </h5>
+                                <small class="text-muted">Distribución de artículos y capital invertido</small>
+                            </div>
+
+                            <div class="card-body p-0">
+                                <h:panelGroup id="panelCategorias" layout="block">
+
+                                    <div class="table-responsive" rendered="#{not empty reporteBean.desgloseCategorias}">
+                                        <h:dataTable value="#{reporteBean.desgloseCategorias}"
+                                                     var="cat"
+                                                     styleClass="table table-hover align-middle mb-0"
+                                                     rendered="#{not empty reporteBean.desgloseCategorias}">
+
+                                            <h:column headerClass="ps-4">
+                                                <f:facet name="header">Categoría</f:facet>
+                                                <div class="ps-2 fw-semibold text-dark">
+                                                    <i class="bi bi-folder2 text-primary me-1"></i>
+                                                    #{cat.categoriaNombre}
+                                                </div>
+                                            </h:column>
+
+                                            <h:column headerClass="text-center">
+                                                <f:facet name="header"><span class="d-block text-center">Artículos</span></f:facet>
+                                                <div class="text-center">
+                                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">
+                                                        #{cat.cantidadProductos} prods.
+                                                    </span>
+                                                </div>
+                                            </h:column>
+
+                                            <h:column headerClass="pe-4 text-end">
+                                                <f:facet name="header"><span class="d-block text-end pe-2">Valor Invertido</span></f:facet>
+                                                <div class="pe-2 text-end fw-bold text-success">
+                                                    #{cat.valorTotalFormateado}
+                                                </div>
+                                            </h:column>
+
+                                        </h:dataTable>
+                                    </div>
+
+                                    <h:panelGroup layout="block"
+                                                  styleClass="empty-state py-5"
+                                                  rendered="#{empty reporteBean.desgloseCategorias}">
+                                        <div class="empty-icon text-muted">
+                                            <i class="bi bi-folder-x"></i>
+                                        </div>
+                                        <h5>Sin datos de desglose</h5>
+                                        <p>No hay categorías con existencias registradas.</p>
+                                    </h:panelGroup>
+
+                                </h:panelGroup>
+                            </div>
+
+                            <div class="card-footer bg-light py-2 text-muted small d-flex justify-content-between align-items-center">
+                                <span>Endpoints API REST:</span>
+                                <div>
+                                    <a href="#{request.contextPath}/api/reportes/resumen" target="_blank" class="text-decoration-none badge bg-white text-secondary border">/resumen</a>
+                                    <a href="#{request.contextPath}/api/reportes/stock-bajo" target="_blank" class="text-decoration-none badge bg-white text-secondary border ms-1">/stock-bajo</a>
+                                    <a href="#{request.contextPath}/api/reportes/desglose-categorias" target="_blank" class="text-decoration-none badge bg-white text-secondary border ms-1">/desglose</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- Bootstrap 5.3 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</h:body>
+</html>

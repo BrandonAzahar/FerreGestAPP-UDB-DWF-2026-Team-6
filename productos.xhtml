@@ -1,31 +1,20 @@
 <!DOCTYPE html>
-<!--
-    FerreGest - Sprint 2 (Fase 2)
-    Vista JSF de Productos: formulario + tabla en la misma página.
-
-    Características:
-      * Solo etiquetas JSF (h:form, h:dataTable, h:inputText, ...), sin scriptlets.
-      * Guardar / Editar / Eliminar se procesan con f:ajax (renderizado parcial):
-        solo se refrescan el formulario, la tabla y el panel de mensajes.
-      * Validadores JSF personalizados: precioValidator y stockValidator
-        (paquete com.ferregest.validator) además de validadores estándar.
-      * Mensajes globales (FacesContext) y mensajes por campo (h:message).
--->
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="http://xmlns.jcp.org/jsf/html"
       xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
       xmlns:pt="http://xmlns.jcp.org/jsf/passthrough">
 
 <h:head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>FerreGest - Gestión de Productos</title>
 
-    <title>FerreGest - Productos</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
-          rel="stylesheet"/>
-
-    <!-- Estilos propios (src/main/webapp/resources/css/estilos.css), cargados después de Bootstrap -->
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+    <!-- Hoja de Estilos Corporativa -->
     <h:outputStylesheet library="css" name="estilos.css"/>
 </h:head>
 
@@ -33,219 +22,334 @@
 
     <div class="d-flex">
 
-        <!-- MENÚ LATERAL -->
+        <!-- ========================================== -->
+        <!-- SIDEBAR DE NAVEGACIÓN MODERNA               -->
+        <!-- ========================================== -->
         <aside class="sidebar">
 
             <div class="sidebar-brand">
-                <h2>FerreGest</h2>
-                <span>Sistema de Gestión</span>
+                <div class="sidebar-brand-icon">
+                    <i class="bi bi-tools"></i>
+                </div>
+                <div class="sidebar-brand-text">
+                    <h2>Ferre<span>Gest</span></h2>
+                    <p>Gestión de Inventario</p>
+                </div>
             </div>
 
             <nav class="sidebar-menu">
 
+                <div class="menu-section-label">Principal</div>
+
                 <a href="#{request.contextPath}/index.xhtml" class="menu-item">
-                    <span>⌂</span>
+                    <span class="menu-icon"><i class="bi bi-speedometer2"></i></span>
                     <span>Inicio</span>
                 </a>
 
+                <div class="menu-section-label">Inventario</div>
+
                 <a href="#{request.contextPath}/productos.xhtml" class="menu-item active">
-                    <span>📦</span>
+                    <span class="menu-icon"><i class="bi bi-box-seam"></i></span>
                     <span>Productos</span>
                 </a>
 
                 <a href="#{request.contextPath}/categorias.xhtml" class="menu-item">
-                    <span>📂</span>
+                    <span class="menu-icon"><i class="bi bi-tags"></i></span>
                     <span>Categorías</span>
+                </a>
+
+                <div class="menu-section-label">Analítica &amp; API</div>
+
+                <a href="#{request.contextPath}/reportes.xhtml" class="menu-item">
+                    <span class="menu-icon"><i class="bi bi-bar-chart-line"></i></span>
+                    <span>Reportes</span>
+                </a>
+
+                <a href="#{request.contextPath}/cliente/index.html" class="menu-item">
+                    <span class="menu-icon"><i class="bi bi-cloud-arrow-down"></i></span>
+                    <span>Cliente REST</span>
                 </a>
 
             </nav>
 
-        </aside>
-
-        <!-- CONTENIDO PRINCIPAL -->
-        <main class="main-content">
-
-            <div class="topbar">
-                <div>
-                    <h1>Productos</h1>
-                    <p>Administración del inventario de FerreGest.</p>
+            <div class="sidebar-footer">
+                <div class="user-profile-card">
+                    <div class="user-profile-info">
+                        <div class="user-avatar">
+                            #{authBean.username.substring(0, 1).toUpperCase()}
+                        </div>
+                        <div class="user-details">
+                            <p class="user-name" title="#{authBean.usuarioAutenticado}">
+                                #{authBean.nombreCompleto}
+                            </p>
+                            <span class="user-role-badge #{authBean.esAdmin ? 'user-role-admin' : 'user-role-vendedor'}">
+                                #{authBean.rol}
+                            </span>
+                        </div>
+                    </div>
+                    <form action="#{request.contextPath}/logout" method="post" class="m-0">
+                        <button type="submit" class="btn-sidebar-logout">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span>Cerrar Sesión</span>
+                        </button>
+                    </form>
                 </div>
             </div>
 
-            <div class="container-fluid">
+        </aside>
 
-                <!--
-                    PANEL DE MENSAJES GLOBALES
-                    Se envuelve en un h:panelGroup con id fijo para que siempre exista en el DOM
-                    y pueda ser actualizado por AJAX (render=":mensajes") aunque esté vacío.
-                -->
+        <!-- ========================================== -->
+        <!-- CONTENIDO PRINCIPAL                        -->
+        <!-- ========================================== -->
+        <main class="main-content">
+
+            <!-- Topbar -->
+            <header class="topbar">
+                <div class="topbar-header">
+                    <h1>
+                        <i class="bi bi-box-seam text-primary"></i>
+                        <span>Catálogo de Productos e Inventario</span>
+                    </h1>
+                    <p>Administración reactiva de existencias, precios y asignación de categorías con JSF AJAX.</p>
+                </div>
+                <div class="topbar-actions">
+                    <span class="badge-role #{authBean.esAdmin ? 'admin' : 'vendedor'}">
+                        <i class="bi #{authBean.esAdmin ? 'bi-shield-check' : 'bi-eye'}"></i>
+                        <span>#{authBean.esAdmin ? 'Modo Administrador' : 'Modo Consulta (Vendedor)'}</span>
+                    </span>
+                </div>
+            </header>
+
+            <div class="container-fluid px-4">
+
+                <!-- PANEL DE MENSAJES GLOBALES AJAX -->
                 <h:panelGroup id="mensajes" layout="block">
                     <h:messages globalOnly="true"
                                 showSummary="true"
                                 showDetail="true"
-                                styleClass="list-unstyled mb-3"
-                                infoClass="alert alert-success"
-                                warnClass="alert alert-warning"
-                                errorClass="alert alert-danger"
-                                fatalClass="alert alert-danger"/>
+                                styleClass="list-unstyled mb-4"
+                                infoClass="alert alert-success d-flex align-items-center py-2 px-3 shadow-sm border-success-subtle"
+                                warnClass="alert alert-warning d-flex align-items-center py-2 px-3 shadow-sm border-warning-subtle"
+                                errorClass="alert alert-danger d-flex align-items-center py-2 px-3 shadow-sm border-danger-subtle"
+                                fatalClass="alert alert-danger d-flex align-items-center py-2 px-3 shadow-sm border-danger-subtle"/>
                 </h:panelGroup>
 
                 <div class="row g-4">
 
-                    <!-- ===================== FORMULARIO ===================== -->
+                    <!-- ========================================== -->
+                    <!-- FORMULARIO DE PRODUCTO (COL-LG-4)          -->
+                    <!-- ========================================== -->
                     <div class="col-lg-4">
 
-                        <!-- El h:form envuelve toda la tarjeta para que el título también se actualice con AJAX -->
-                        <h:form id="formProducto" styleClass="card shadow-sm">
+                        <!-- SI ES ADMINISTRADOR: FORMULARIO ACTIVO -->
+                        <c:if test="#{authBean.esAdmin}">
+                            <h:form id="formProducto" styleClass="card shadow-sm border-0">
 
-                            <div class="card-header">
-                                <h5 class="mb-0">
-                                    #{productoBean.producto.id == 0 ? 'Nuevo Producto' : 'Editar Producto'}
-                                </h5>
-                            </div>
-
-                            <div class="card-body">
-
-                                <!-- NOMBRE -->
-                                <div class="mb-3">
-                                    <h:outputLabel for="nombre" value="Nombre *" styleClass="form-label"/>
-                                    <h:inputText id="nombre"
-                                                 value="#{productoBean.producto.nombre}"
-                                                 required="true"
-                                                 requiredMessage="El nombre del producto es obligatorio."
-                                                 validatorMessage="El nombre debe tener entre 3 y 150 caracteres."
-                                                 styleClass="form-control"
-                                                 pt:placeholder="Ej. Martillo de carpintero 16oz">
-                                        <f:validateLength minimum="3" maximum="150"/>
-                                    </h:inputText>
-                                    <h:message for="nombre" styleClass="text-danger small"/>
+                                <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0 fw-bold text-dark">
+                                        <i class="bi #{productoBean.producto.id == 0 ? 'bi-plus-circle-fill text-primary' : 'bi-pencil-square text-warning'} me-2"></i>
+                                        #{productoBean.producto.id == 0 ? 'Nuevo Producto' : 'Editar Producto'}
+                                    </h5>
+                                    <span class="badge #{productoBean.producto.id == 0 ? 'bg-primary-subtle text-primary border border-primary-subtle' : 'bg-warning-subtle text-warning-emphasis border border-warning-subtle'}">
+                                        #{productoBean.producto.id == 0 ? 'REGISTRO' : 'EDICIÓN #' += productoBean.producto.id}
+                                    </span>
                                 </div>
 
-                                <!-- DESCRIPCIÓN -->
-                                <div class="mb-3">
-                                    <h:outputLabel for="descripcion" value="Descripción" styleClass="form-label"/>
-                                    <h:inputTextarea id="descripcion"
-                                                     value="#{productoBean.producto.descripcion}"
-                                                     rows="3"
-                                                     validatorMessage="La descripción no puede superar 1000 caracteres."
-                                                     styleClass="form-control"
-                                                     pt:placeholder="Detalles del producto (opcional)">
-                                        <f:validateLength maximum="1000"/>
-                                    </h:inputTextarea>
-                                    <h:message for="descripcion" styleClass="text-danger small"/>
-                                </div>
+                                <div class="card-body">
 
-                                <div class="row">
-
-                                    <!-- PRECIO (validador personalizado: precioValidator) -->
-                                    <div class="col-6 mb-3">
-                                        <h:outputLabel for="precio" value="Precio ($) *" styleClass="form-label"/>
-                                        <h:inputText id="precio"
-                                                     value="#{productoBean.producto.precio}"
-                                                     required="true"
-                                                     requiredMessage="El precio es obligatorio."
-                                                     converterMessage="Ingrese un precio numérico válido (ej. 15.50)."
-                                                     styleClass="form-control"
-                                                     pt:inputmode="decimal">
-                                            <f:validator validatorId="precioValidator"/>
-                                        </h:inputText>
-                                        <h:message for="precio" styleClass="text-danger small"/>
+                                    <!-- NOMBRE -->
+                                    <div class="mb-3">
+                                        <h:outputLabel for="nombre" styleClass="form-label">
+                                            Nombre del Producto <span class="text-danger">*</span>
+                                        </h:outputLabel>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="bi bi-box"></i></span>
+                                            <h:inputText id="nombre"
+                                                         value="#{productoBean.producto.nombre}"
+                                                         required="true"
+                                                         requiredMessage="El nombre del producto es obligatorio."
+                                                         validatorMessage="El nombre debe tener entre 3 y 150 caracteres."
+                                                         styleClass="form-control"
+                                                         pt:placeholder="Ej. Martillo de Carpintero 16oz">
+                                                <f:validateLength minimum="3" maximum="150"/>
+                                            </h:inputText>
+                                        </div>
+                                        <h:message for="nombre" styleClass="text-danger small mt-1 d-block"/>
                                     </div>
 
-                                    <!-- STOCK (validador personalizado: stockValidator) -->
-                                    <div class="col-6 mb-3">
-                                        <h:outputLabel for="stock" value="Stock *" styleClass="form-label"/>
-                                        <h:inputText id="stock"
-                                                     value="#{productoBean.producto.stock}"
-                                                     required="true"
-                                                     requiredMessage="El stock es obligatorio."
-                                                     converterMessage="El stock debe ser un número entero."
-                                                     styleClass="form-control"
-                                                     pt:inputmode="numeric">
-                                            <f:validator validatorId="stockValidator"/>
-                                        </h:inputText>
-                                        <h:message for="stock" styleClass="text-danger small"/>
+                                    <!-- CATEGORÍA -->
+                                    <div class="mb-3">
+                                        <h:outputLabel for="categoria" styleClass="form-label">
+                                            Categoría Asignada <span class="text-danger">*</span>
+                                        </h:outputLabel>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="bi bi-tags"></i></span>
+                                            <h:selectOneMenu id="categoria"
+                                                             value="#{productoBean.categoriaSeleccionadaId}"
+                                                             required="true"
+                                                             requiredMessage="Debe seleccionar una categoría para el producto."
+                                                             styleClass="form-select">
+                                                <f:selectItem itemLabel="-- Seleccionar Categoría --" noSelectionOption="true"/>
+                                                <f:selectItems value="#{productoBean.listaCategorias}"
+                                                               var="cat"
+                                                               itemValue="#{cat.id}"
+                                                               itemLabel="#{cat.nombre}"/>
+                                            </h:selectOneMenu>
+                                        </div>
+                                        <h:message for="categoria" styleClass="text-danger small mt-1 d-block"/>
+                                    </div>
+
+                                    <!-- PRECIO Y STOCK (DOS COLUMNAS) -->
+                                    <div class="row g-2 mb-3">
+                                        <!-- PRECIO -->
+                                        <div class="col-6">
+                                            <h:outputLabel for="precio" styleClass="form-label">
+                                                Precio ($) <span class="text-danger">*</span>
+                                            </h:outputLabel>
+                                            <div class="input-group">
+                                                <span class="input-group-text"><i class="bi bi-currency-dollar"></i></span>
+                                                <h:inputText id="precio"
+                                                             value="#{productoBean.producto.precio}"
+                                                             required="true"
+                                                             requiredMessage="El precio es obligatorio."
+                                                             converterMessage="Precio numérico inválido."
+                                                             styleClass="form-control"
+                                                             pt:placeholder="0.00"
+                                                             pt:inputmode="decimal">
+                                                    <f:validator validatorId="precioValidator"/>
+                                                </h:inputText>
+                                            </div>
+                                            <h:message for="precio" styleClass="text-danger small mt-1 d-block"/>
+                                        </div>
+
+                                        <!-- STOCK -->
+                                        <div class="col-6">
+                                            <h:outputLabel for="stock" styleClass="form-label">
+                                                Stock <span class="text-danger">*</span>
+                                            </h:outputLabel>
+                                            <div class="input-group">
+                                                <span class="input-group-text"><i class="bi bi-layers"></i></span>
+                                                <h:inputText id="stock"
+                                                             value="#{productoBean.producto.stock}"
+                                                             required="true"
+                                                             requiredMessage="El stock es obligatorio."
+                                                             converterMessage="Stock entero inválido."
+                                                             styleClass="form-control"
+                                                             pt:placeholder="0"
+                                                             pt:inputmode="numeric">
+                                                    <f:validator validatorId="stockValidator"/>
+                                                </h:inputText>
+                                            </div>
+                                            <h:message for="stock" styleClass="text-danger small mt-1 d-block"/>
+                                        </div>
+                                    </div>
+
+                                    <!-- DESCRIPCIÓN -->
+                                    <div class="mb-4">
+                                        <h:outputLabel for="descripcion" styleClass="form-label">
+                                            Descripción del Artículo
+                                        </h:outputLabel>
+                                        <h:inputTextarea id="descripcion"
+                                                         value="#{productoBean.producto.descripcion}"
+                                                         rows="3"
+                                                         validatorMessage="La descripción no puede exceder 1000 caracteres."
+                                                         styleClass="form-control"
+                                                         pt:placeholder="Especificaciones o notas opcionales...">
+                                            <f:validateLength maximum="1000"/>
+                                        </h:inputTextarea>
+                                        <h:message for="descripcion" styleClass="text-danger small mt-1 d-block"/>
+                                    </div>
+
+                                    <!-- BOTONES DE ACCIÓN -->
+                                    <div class="d-grid gap-2">
+                                        <h:commandButton value="#{productoBean.producto.id == 0 ? 'Guardar Producto' : 'Actualizar Producto'}"
+                                                         action="#{productoBean.guardar}"
+                                                         styleClass="btn btn-primary">
+                                            <f:ajax execute="@form" render="@form :formTabla :mensajes"/>
+                                        </h:commandButton>
+
+                                        <h:commandButton value="#{productoBean.producto.id == 0 ? 'Limpiar Formulario' : 'Cancelar Edición'}"
+                                                         action="#{productoBean.prepararNuevo}"
+                                                         immediate="true"
+                                                         styleClass="btn btn-outline-secondary">
+                                            <f:ajax execute="@this" render="@form" resetValues="true"/>
+                                        </h:commandButton>
                                     </div>
 
                                 </div>
 
-                                <!-- CATEGORÍA (relación @ManyToOne con Categoria) -->
-                                <div class="mb-3">
-                                    <h:outputLabel for="categoria" value="Categoría *" styleClass="form-label"/>
-                                    <h:selectOneMenu id="categoria"
-                                                     value="#{productoBean.categoriaSeleccionadaId}"
-                                                     required="true"
-                                                     requiredMessage="Debe seleccionar una categoría."
-                                                     styleClass="form-select">
-                                        <f:selectItem itemLabel="-- Seleccione una categoría --"
-                                                      noSelectionOption="true"/>
-                                        <f:selectItems value="#{productoBean.listaCategorias}"
-                                                       var="cat"
-                                                       itemValue="#{cat.id}"
-                                                       itemLabel="#{cat.nombre}"/>
-                                    </h:selectOneMenu>
-                                    <h:message for="categoria" styleClass="text-danger small"/>
+                            </h:form>
+                        </c:if>
+
+                        <!-- SI ES VENDEDOR: TARJETA INFORMATIVA DE MODO CONSULTA -->
+                        <c:if test="#{not authBean.esAdmin}">
+                            <div class="card shadow-sm border-0 border-top border-warning border-4">
+                                <div class="card-body text-center p-4">
+                                    <div class="mb-3 text-warning fs-1">
+                                        <i class="bi bi-shield-lock-fill"></i>
+                                    </div>
+                                    <h5 class="fw-bold text-dark">Modo Consulta (Vendedor)</h5>
+                                    <p class="text-muted small mt-2">
+                                        Tu cuenta posee permisos de <strong>solo lectura</strong> sobre el catálogo de productos.
+                                        Puedes consultar información de existencias, precios y familias de productos.
+                                    </p>
+                                    <div class="alert alert-light border small text-start text-secondary mb-0">
+                                        <i class="bi bi-info-circle me-1 text-primary"></i>
+                                        Para registrar nuevas altas, modificar existencias o eliminar artículos, contacta a un usuario con rol <strong>ROLE_ADMIN</strong>.
+                                    </div>
                                 </div>
-
-                                <!--
-                                    GUARDAR: execute="@form" envía y valida todos los campos;
-                                    render actualiza el formulario, la tabla y los mensajes sin recargar la página.
-                                -->
-                                <h:commandButton value="#{productoBean.producto.id == 0 ? 'Guardar Producto' : 'Actualizar Producto'}"
-                                                 action="#{productoBean.guardar}"
-                                                 styleClass="btn btn-primary w-100">
-                                    <f:ajax execute="@form" render="@form :formTabla :mensajes"/>
-                                </h:commandButton>
-
-                                <!--
-                                    NUEVO / CANCELAR: immediate="true" omite las validaciones y
-                                    resetValues="true" limpia los valores inválidos que hayan quedado en los campos.
-                                -->
-                                <h:commandButton value="#{productoBean.producto.id == 0 ? 'Limpiar formulario' : 'Cancelar edición'}"
-                                                 action="#{productoBean.prepararNuevo}"
-                                                 immediate="true"
-                                                 styleClass="btn btn-outline-secondary w-100 mt-2">
-                                    <f:ajax execute="@this" render="@form" resetValues="true"/>
-                                </h:commandButton>
-
                             </div>
-
-                        </h:form>
+                        </c:if>
 
                     </div>
 
-                    <!-- ===================== TABLA ===================== -->
+                    <!-- ========================================== -->
+                    <!-- TABLA DINÁMICA DE PRODUCTOS (COL-LG-8)     -->
+                    <!-- ========================================== -->
                     <div class="col-lg-8">
 
-                        <!-- Todo el bloque de la tabla vive dentro de este formulario para refrescarlo con render=":formTabla" -->
-                        <h:form id="formTabla" styleClass="card shadow-sm">
+                        <h:form id="formTabla" styleClass="card shadow-sm border-0">
 
-                            <div class="card-header d-flex justify-content-between align-items-center">
-                                <h5 class="mb-0">Productos registrados</h5>
-                                <span class="badge bg-primary">
-                                    #{productoBean.listaProductos.size()}
-                                </span>
+                            <!-- Encabezado con Contador y Búsqueda en Vivo -->
+                            <div class="card-header bg-white border-bottom py-3">
+                                <div class="row g-2 align-items-center">
+                                    <div class="col-md-5 d-flex align-items-center gap-2">
+                                        <h5 class="mb-0 fw-bold text-dark">Catálogo Registrado</h5>
+                                        <span class="badge bg-primary rounded-pill">
+                                            #{productoBean.listaProductos.size()} productos
+                                        </span>
+                                    </div>
+                                    <div class="col-md-7">
+                                        <div class="search-bar-container">
+                                            <i class="bi bi-search text-muted"></i>
+                                            <input type="text"
+                                                   id="filtroProductosInput"
+                                                   placeholder="Filtrar por nombre, categoría o precio..."
+                                                   onkeyup="filtrarTablaProductos()"/>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
-                            <div class="card-body">
+                            <div class="card-body p-0">
 
                                 <div class="table-responsive">
                                     <h:dataTable id="tablaProductos"
                                                  value="#{productoBean.listaProductos}"
                                                  var="prod"
-                                                 styleClass="table table-hover align-middle mb-0"
+                                                 styleClass="table table-hover align-middle mb-0 table-productos-js"
                                                  rendered="#{not empty productoBean.listaProductos}">
 
                                         <!-- ID -->
-                                        <h:column>
-                                            <f:facet name="header">ID</f:facet>
-                                            #{prod.id}
+                                        <h:column headerClass="ps-4" footerClass="ps-4">
+                                            <f:facet name="header">Código</f:facet>
+                                            <span class="ps-2 fw-bold text-secondary">##{prod.id}</span>
                                         </h:column>
 
-                                        <!-- NOMBRE + DESCRIPCIÓN -->
+                                        <!-- PRODUCTO (NOMBRE + DESCRIPCIÓN) -->
                                         <h:column>
                                             <f:facet name="header">Producto</f:facet>
-                                            <strong>#{prod.nombre}</strong>
+                                            <div class="fw-semibold text-dark">#{prod.nombre}</div>
                                             <h:panelGroup layout="block"
                                                           styleClass="small text-muted"
                                                           rendered="#{not empty prod.descripcion}">
@@ -253,54 +357,73 @@
                                             </h:panelGroup>
                                         </h:column>
 
-                                        <!-- PRECIO con formato de moneda -->
-                                        <h:column>
-                                            <f:facet name="header">Precio</f:facet>
-                                            <h:outputText value="#{prod.precio}">
-                                                <f:convertNumber type="currency" currencySymbol="$" locale="en_US"/>
-                                            </h:outputText>
-                                        </h:column>
-
-                                        <!-- STOCK (resaltado en amarillo cuando quedan menos de 10 unidades) -->
-                                        <h:column>
-                                            <f:facet name="header">Stock</f:facet>
-                                            <span class="badge #{prod.stock lt 10 ? 'bg-warning text-dark' : 'bg-success'}">
-                                                #{prod.stock}
-                                            </span>
-                                        </h:column>
-
-                                        <!-- CATEGORÍA (se muestra el nombre gracias a la relación JPA) -->
+                                        <!-- CATEGORÍA -->
                                         <h:column>
                                             <f:facet name="header">Categoría</f:facet>
-                                            <h:outputText value="#{prod.categoria.nombre}"
-                                                          rendered="#{prod.categoria ne null}"/>
-                                            <h:outputText value="Sin categoría"
-                                                          styleClass="badge bg-secondary"
-                                                          rendered="#{prod.categoria eq null}"/>
+                                            <h:panelGroup rendered="#{prod.categoria ne null}">
+                                                <span class="badge-category">
+                                                    <i class="bi bi-tag text-primary"></i>
+                                                    #{prod.categoria.nombre}
+                                                </span>
+                                            </h:panelGroup>
+                                            <h:panelGroup rendered="#{prod.categoria eq null}">
+                                                <span class="badge bg-secondary-subtle text-secondary border">
+                                                    Sin categoría
+                                                </span>
+                                            </h:panelGroup>
                                         </h:column>
 
-                                        <!-- ACCIONES -->
-                                        <h:column>
-                                            <f:facet name="header">Acciones</f:facet>
+                                        <!-- PRECIO FORMATO MONEDA -->
+                                        <h:column headerClass="text-end" footerClass="text-end">
+                                            <f:facet name="header"><span class="d-block text-end">Precio</span></f:facet>
+                                            <div class="text-end fw-bold text-dark">
+                                                <h:outputText value="#{prod.precio}">
+                                                    <f:convertNumber type="currency" currencySymbol="$" locale="en_US"/>
+                                                </h:outputText>
+                                            </div>
+                                        </h:column>
 
-                                            <div class="d-flex gap-2">
+                                        <!-- STOCK (BADGES PASTEL) -->
+                                        <h:column headerClass="text-center" footerClass="text-center">
+                                            <f:facet name="header"><span class="d-block text-center">Stock</span></f:facet>
+                                            <div class="text-center">
+                                                <span class="badge-stock #{prod.stock eq 0 ? 'badge-stock-out' : (prod.stock lt 10 ? 'badge-stock-low' : 'badge-stock-in')}">
+                                                    <i class="bi #{prod.stock eq 0 ? 'bi-x-circle' : (prod.stock lt 10 ? 'bi-exclamation-triangle' : 'bi-check2')}"></i>
+                                                    #{prod.stock} uds.
+                                                </span>
+                                            </div>
+                                        </h:column>
 
-                                                <!-- EDITAR: carga el producto en el formulario sin recargar la página -->
-                                                <h:commandButton value="Editar"
-                                                                 action="#{productoBean.prepararEditar(prod)}"
-                                                                 styleClass="btn btn-sm btn-warning">
-                                                    <f:ajax execute="@this" render=":formProducto" resetValues="true"/>
-                                                </h:commandButton>
+                                        <!-- ACCIONES SEGÚN ROL -->
+                                        <h:column headerClass="pe-4 text-center" footerClass="pe-4 text-center">
+                                            <f:facet name="header"><span class="d-block text-center pe-2">Acciones</span></f:facet>
 
-                                                <!-- ELIMINAR: pide confirmación y refresca tabla, formulario y mensajes -->
-                                                <h:commandButton value="Eliminar"
-                                                                 action="#{productoBean.eliminar(prod.id)}"
-                                                                 styleClass="btn btn-sm btn-danger"
-                                                                 onclick="return confirm('¿Está seguro de eliminar este producto?');">
-                                                    <f:ajax execute="@this"
-                                                            render=":formTabla :formProducto :mensajes"
-                                                            resetValues="true"/>
-                                                </h:commandButton>
+                                            <div class="d-flex justify-content-center gap-1 pe-2">
+
+                                                <!-- BOTONES PARA ADMINISTRADOR -->
+                                                <c:if test="#{authBean.esAdmin}">
+                                                    <h:commandButton value="Editar"
+                                                                     action="#{productoBean.prepararEditar(prod)}"
+                                                                     styleClass="btn btn-sm btn-outline-primary"
+                                                                     title="Editar Producto">
+                                                        <f:ajax execute="@this" render=":formProducto" resetValues="true"/>
+                                                    </h:commandButton>
+
+                                                    <h:commandButton value="Eliminar"
+                                                                     action="#{productoBean.eliminar(prod.id)}"
+                                                                     styleClass="btn btn-sm btn-outline-danger"
+                                                                     title="Eliminar Producto"
+                                                                     onclick="return confirm('¿Está seguro de eliminar permanentemente este producto del inventario?');">
+                                                        <f:ajax execute="@this" render=":formTabla :formProducto :mensajes" resetValues="true"/>
+                                                    </h:commandButton>
+                                                </c:if>
+
+                                                <!-- BADGE PARA VENDEDOR -->
+                                                <c:if test="#{not authBean.esAdmin}">
+                                                    <span class="badge bg-light text-muted border px-2 py-1">
+                                                        <i class="bi bi-eye me-1"></i> Consulta
+                                                    </span>
+                                                </c:if>
 
                                             </div>
                                         </h:column>
@@ -308,13 +431,15 @@
                                     </h:dataTable>
                                 </div>
 
-                                <!-- ESTADO VACÍO (h:panelGroup sí respeta el atributo rendered, a diferencia de un div HTML) -->
+                                <!-- ESTADO VACÍO -->
                                 <h:panelGroup layout="block"
                                               styleClass="empty-state"
                                               rendered="#{empty productoBean.listaProductos}">
-                                    <div class="empty-icon">📦</div>
+                                    <div class="empty-icon text-muted">
+                                        <i class="bi bi-inbox"></i>
+                                    </div>
                                     <h5>No hay productos registrados</h5>
-                                    <p>Utiliza el formulario para registrar un nuevo producto.</p>
+                                    <p>Utiliza el formulario lateral para agregar el primer artículo al catálogo.</p>
                                 </h:panelGroup>
 
                             </div>
@@ -331,5 +456,24 @@
 
     </div>
 
+    <!-- Script de Filtro en Vivo en la Tabla de Productos -->
+    <script>
+        function filtrarTablaProductos() {
+            const input = document.getElementById('filtroProductosInput');
+            if (!input) return;
+            const filter = input.value.toLowerCase().trim();
+            const table = document.querySelector('.table-productos-js');
+            if (!table) return;
+
+            const rows = table.querySelectorAll('tbody tr');
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(filter) ? '' : 'none';
+            });
+        }
+    </script>
+
+    <!-- Bootstrap 5.3 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </h:body>
 </html>
