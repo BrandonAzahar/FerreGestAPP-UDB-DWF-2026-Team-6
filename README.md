@@ -208,7 +208,6 @@ El proyecto incluye un entorno preconfigurado con Tomcat 9 (JDK 17) y MySQL 8:
 
 ---
 
-## 👥 Equipo de Desarrollo (Team 6 - DWF901)
+## 👤 Desarrollador
 
-- **Cristian Bermúdez** (`BC161897@alumno.udb.edu.sv`) — *Integrador de Código, Arquitectura de Seguridad Spring Security, Módulo de Reportes, Rediseño UI/UX y Pruebas Unitarias.*
-- **Equipo DWF901 — Universidad Don Bosco (Ciclo 2 - 2026)**
+- **Cristian Bermúdez** (`BC161897@alumno.udb.edu.sv`) — Universidad Don Bosco (DWF901)
