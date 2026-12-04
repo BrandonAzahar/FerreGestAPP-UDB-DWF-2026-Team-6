@@ -93,4 +93,8 @@ public class CategoriaReporteDTO implements Serializable {
                 ", valorTotal=" + valorTotal +
                 '}';
     }
+
+    public void setTotalUnidades(long totalUnidades) {
+
+    }
 }
