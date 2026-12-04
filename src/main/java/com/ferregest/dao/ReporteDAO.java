@@ -2,223 +2,237 @@ package com.ferregest.dao;
 
 import com.ferregest.dto.CategoriaReporteDTO;
 import com.ferregest.dto.ProductoDTO;
+import com.ferregest.dto.ReporteCompraDTO;
 import com.ferregest.dto.ReporteInventarioDTO;
-import com.ferregest.model.Producto;
-import com.ferregest.util.JPAUtil;
+import com.ferregest.util.ConexionDB;
 
-import javax.persistence.EntityManager;
-import javax.persistence.TypedQuery;
+import java.io.InputStream;
+import java.lang.reflect.Method;
+import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Properties;
 
-/**
- * Data Access Object (DAO) especializado en Reportes de Inventario y Métricas Analíticas.
- * Utiliza JPA y consultas optimizadas en JPQL para agregaciones y monitoreo de stock en FerreGest.
- */
 public class ReporteDAO {
 
-    /**
-     * Límite predeterminado para clasificar productos con stock bajo o crítico.
-     */
-    public static final int LIMITE_STOCK_BAJO_DEFECTO = 15;
+    private Connection abrirConexion() throws Exception {
+        String[] nombresMetodo = {
+                "getConexion", "getConnection", "obtenerConexion",
+                "getInstance", "conectar", "getCon"
+        };
 
-    /**
-     * Genera un reporte integral de inventario calculando métricas consolidadas,
-     * productos en estado crítico de stock y desglose económico por categorías.
-     *
-     * @return DTO consolidado con métricas y listados detallados
-     */
+        for (String nombre : nombresMetodo) {
+            try {
+                Method metodo = ConexionDB.class.getMethod(nombre);
+                Object resultado = metodo.invoke(null);
+                if (resultado instanceof Connection) {
+                    return (Connection) resultado;
+                }
+                if (resultado != null) {
+                    for (String subNombre : new String[]{"getConexion", "getConnection", "obtenerConexion"}) {
+                        try {
+                            Method subMetodo = resultado.getClass().getMethod(subNombre);
+                            Object connObj = subMetodo.invoke(resultado);
+                            if (connObj instanceof Connection) {
+                                return (Connection) connObj;
+                            }
+                        } catch (NoSuchMethodException ignored) {
+                        }
+                    }
+                }
+            } catch (NoSuchMethodException ignored) {
+            }
+        }
+
+        Properties props = new Properties();
+        try (InputStream input = getClass().getClassLoader().getResourceAsStream("db.properties")) {
+            if (input != null) {
+                props.load(input);
+            }
+        }
+
+        String url = props.getProperty("db.url",
+                props.getProperty("jdbc.url", "jdbc:mysql://localhost:3306/ferregest?useSSL=false&serverTimezone=UTC"));
+        String user = props.getProperty("db.user",
+                props.getProperty("jdbc.username", props.getProperty("db.username", "root")));
+        String password = props.getProperty("db.password",
+                props.getProperty("jdbc.password", ""));
+        String driver = props.getProperty("db.driver",
+                props.getProperty("jdbc.driver", "com.mysql.cj.jdbc.Driver"));
+
+        if (driver != null && !driver.trim().isEmpty()) {
+            try {
+                Class.forName(driver.trim());
+            } catch (ClassNotFoundException ignored) {
+            }
+        }
+
+        Connection conn = DriverManager.getConnection(url, user, password);
+        if (conn == null) {
+            throw new SQLException("No se pudo establecer conexión a la base de datos.");
+        }
+        return conn;
+    }
+
     public ReporteInventarioDTO obtenerResumenInventario() {
-        EntityManager em = JPAUtil.getEntityManager();
-        try {
-            // 1. Total de productos registrados
-            Long totalProductos = em.createQuery("SELECT COUNT(p) FROM Producto p", Long.class)
-                    .getSingleResult();
-            if (totalProductos == null) {
-                totalProductos = 0L;
+        ReporteInventarioDTO resumen = new ReporteInventarioDTO();
+
+        String sqlResumen =
+                "SELECT " +
+                        "  (SELECT COUNT(*) FROM productos) AS total_productos, " +
+                        "  (SELECT COUNT(*) FROM categorias) AS total_categorias, " +
+                        "  COALESCE(SUM(stock), 0) AS total_stock, " +
+                        "  COALESCE(SUM(precio * stock), 0) AS valor_total " +
+                        "FROM productos";
+
+        try (Connection conn = abrirConexion();
+             PreparedStatement ps = conn.prepareStatement(sqlResumen);
+             ResultSet rs = ps.executeQuery()) {
+
+            if (rs.next()) {
+                resumen.setTotalProductos(rs.getLong("total_productos"));
+                resumen.setTotalCategorias(rs.getLong("total_categorias"));
+                resumen.setTotalStockUnidades(rs.getLong("total_stock"));
+                resumen.setValorTotalInventario(rs.getDouble("valor_total"));
             }
-
-            // 2. Total de categorías existentes
-            Long totalCategorias = em.createQuery("SELECT COUNT(c) FROM Categoria c", Long.class)
-                    .getSingleResult();
-            if (totalCategorias == null) {
-                totalCategorias = 0L;
-            }
-
-            // 3. Total de unidades físicas en stock
-            Long totalStockUnidades = em.createQuery("SELECT COALESCE(SUM(p.stock), 0L) FROM Producto p", Long.class)
-                    .getSingleResult();
-            if (totalStockUnidades == null) {
-                totalStockUnidades = 0L;
-            }
-
-            // 4. Valorización económica total del inventario (precio * stock)
-            Double valorTotalInventario = em.createQuery("SELECT COALESCE(SUM(p.precio * p.stock), 0.0) FROM Producto p", Double.class)
-                    .getSingleResult();
-            if (valorTotalInventario == null) {
-                valorTotalInventario = 0.0;
-            }
-
-            // 5. Total de productos con stock bajo (< 15)
-            Long totalStockBajo = em.createQuery("SELECT COUNT(p) FROM Producto p WHERE p.stock < :limite", Long.class)
-                    .setParameter("limite", LIMITE_STOCK_BAJO_DEFECTO)
-                    .getSingleResult();
-            if (totalStockBajo == null) {
-                totalStockBajo = 0L;
-            }
-
-            // Obtener listas de apoyo detalladas
-            List<ProductoDTO> productosStockBajo = obtenerProductosStockBajo(LIMITE_STOCK_BAJO_DEFECTO);
-            List<CategoriaReporteDTO> desgloseCategorias = obtenerDesglosePorCategoria();
-
-            return new ReporteInventarioDTO(
-                    totalProductos,
-                    totalCategorias,
-                    valorTotalInventario,
-                    totalStockUnidades,
-                    totalStockBajo,
-                    productosStockBajo,
-                    desgloseCategorias
-            );
         } catch (Exception e) {
-            System.err.println("Error al obtener resumen de inventario con JPA: " + e.getMessage());
+            System.err.println("Error al obtener métricas generales de inventario: " + e.getMessage());
             e.printStackTrace();
-            return new ReporteInventarioDTO();
-        } finally {
-            if (em != null && em.isOpen()) {
-                em.close();
-            }
         }
+
+        List<ProductoDTO> stockBajo = obtenerProductosStockBajo(15);
+        List<CategoriaReporteDTO> desglose = obtenerDesglosePorCategoria();
+
+        resumen.setProductosStockBajo(stockBajo);
+        resumen.setTotalStockBajo(stockBajo.size());
+        resumen.setDesgloseCategorias(desglose);
+
+        return resumen;
     }
 
-    /**
-     * Consulta los productos cuyo stock se encuentra por debajo del umbral especificado,
-     * ordenados de menor a mayor stock para priorizar reabastecimiento.
-     *
-     * @param limite Umbral numérico de stock (por defecto 15 si es <= 0)
-     * @return Lista de DTOs de productos en stock bajo o crítico
-     */
     public List<ProductoDTO> obtenerProductosStockBajo(int limite) {
-        int limiteEfectivo = (limite > 0) ? limite : LIMITE_STOCK_BAJO_DEFECTO;
-        EntityManager em = JPAUtil.getEntityManager();
-        try {
-            TypedQuery<Producto> query = em.createQuery(
-                    "SELECT p FROM Producto p LEFT JOIN FETCH p.categoria " +
-                    "WHERE p.stock < :limite " +
-                    "ORDER BY p.stock ASC, p.nombre ASC",
-                    Producto.class
-            );
-            query.setParameter("limite", limiteEfectivo);
-            List<Producto> productos = query.getResultList();
+        List<ProductoDTO> lista = new ArrayList<>();
+        int umbral = (limite > 0) ? limite : 15;
 
-            List<ProductoDTO> dtoList = new ArrayList<>();
-            for (Producto p : productos) {
-                String catNombre = (p.getCategoria() != null && p.getCategoria().getNombre() != null)
-                        ? p.getCategoria().getNombre()
-                        : "Sin Categoría";
-                dtoList.add(new ProductoDTO(
-                        p.getId(),
-                        p.getNombre(),
-                        p.getDescripcion(),
-                        p.getPrecio(),
-                        p.getStock(),
-                        p.getCategoriaId(),
-                        catNombre
-                ));
-            }
-            return dtoList;
-        } catch (Exception e) {
-            System.err.println("Error al obtener productos con stock bajo con JPA: " + e.getMessage());
-            e.printStackTrace();
-            return new ArrayList<>();
-        } finally {
-            if (em != null && em.isOpen()) {
-                em.close();
-            }
-        }
-    }
+        String sql =
+                "SELECT p.id, p.nombre, p.descripcion, p.precio, p.stock, p.categoria_id, " +
+                        "       COALESCE(c.nombre, 'Sin Categoría') AS categoria_nombre " +
+                        "FROM productos p " +
+                        "LEFT JOIN categorias c ON p.categoria_id = c.id " +
+                        "WHERE p.stock < ? " +
+                        "ORDER BY p.stock ASC, p.nombre ASC";
 
-    /**
-     * Obtiene las entidades Producto directas con stock bajo o crítico.
-     * Útil para vistas o componentes que requieran la entidad JPA completa.
-     *
-     * @param limite Umbral numérico de stock
-     * @return Lista de entidades Producto
-     */
-    public List<Producto> obtenerProductosStockBajoEntidades(int limite) {
-        int limiteEfectivo = (limite > 0) ? limite : LIMITE_STOCK_BAJO_DEFECTO;
-        EntityManager em = JPAUtil.getEntityManager();
-        try {
-            TypedQuery<Producto> query = em.createQuery(
-                    "SELECT p FROM Producto p LEFT JOIN FETCH p.categoria " +
-                    "WHERE p.stock < :limite " +
-                    "ORDER BY p.stock ASC, p.nombre ASC",
-                    Producto.class
-            );
-            query.setParameter("limite", limiteEfectivo);
-            return query.getResultList();
-        } catch (Exception e) {
-            System.err.println("Error al obtener entidades de productos con stock bajo: " + e.getMessage());
-            e.printStackTrace();
-            return new ArrayList<>();
-        } finally {
-            if (em != null && em.isOpen()) {
-                em.close();
-            }
-        }
-    }
+        try (Connection conn = abrirConexion();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
-    /**
-     * Realiza un desglose agrupado por categoría calculando la cantidad de productos asociados
-     * y el valor económico total de inventario en cada una.
-     *
-     * @return Lista de DTOs con el análisis por categoría
-     */
-    public List<CategoriaReporteDTO> obtenerDesglosePorCategoria() {
-        EntityManager em = JPAUtil.getEntityManager();
-        try {
-            // JPQL agrupando por categoría con count y suma de valor (precio * stock)
-            String jpql = "SELECT c.id, c.nombre, COUNT(p.id), COALESCE(SUM(p.precio * p.stock), 0.0) " +
-                          "FROM Categoria c LEFT JOIN c.productos p " +
-                          "GROUP BY c.id, c.nombre " +
-                          "ORDER BY COUNT(p.id) DESC, c.nombre ASC";
+            ps.setInt(1, umbral);
 
-            List<Object[]> resultados = em.createQuery(jpql, Object[].class).getResultList();
-            List<CategoriaReporteDTO> lista = new ArrayList<>();
-
-            for (Object[] fila : resultados) {
-                Integer catId = (fila[0] != null) ? ((Number) fila[0]).intValue() : null;
-                String catNombre = (fila[1] != null) ? fila[1].toString() : "Sin Categoría";
-                long cantidad = (fila[2] != null) ? ((Number) fila[2]).longValue() : 0L;
-                double valor = (fila[3] != null) ? ((Number) fila[3]).doubleValue() : 0.0;
-                lista.add(new CategoriaReporteDTO(catId, catNombre, cantidad, valor));
-            }
-
-            // Verificar productos sin categoría asignada para incluir en el reporte
-            TypedQuery<Object[]> unassignedQuery = em.createQuery(
-                    "SELECT COUNT(p.id), COALESCE(SUM(p.precio * p.stock), 0.0) " +
-                    "FROM Producto p WHERE p.categoria IS NULL",
-                    Object[].class
-            );
-            List<Object[]> unassignedList = unassignedQuery.getResultList();
-            if (!unassignedList.isEmpty()) {
-                Object[] unassigned = unassignedList.get(0);
-                long countSinCat = (unassigned[0] != null) ? ((Number) unassigned[0]).longValue() : 0L;
-                double valorSinCat = (unassigned[1] != null) ? ((Number) unassigned[1]).doubleValue() : 0.0;
-                if (countSinCat > 0) {
-                    lista.add(new CategoriaReporteDTO(null, "Sin Categoría", countSinCat, valorSinCat));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ProductoDTO dto = new ProductoDTO();
+                    dto.setId(rs.getInt("id"));
+                    dto.setNombre(rs.getString("nombre"));
+                    dto.setDescripcion(rs.getString("descripcion"));
+                    dto.setPrecio(rs.getBigDecimal("precio"));
+                    dto.setStock(rs.getInt("stock"));
+                    dto.setCategoriaId(rs.getInt("categoria_id"));
+                    dto.setCategoriaNombre(rs.getString("categoria_nombre"));
+                    lista.add(dto);
                 }
             }
-
-            return lista;
         } catch (Exception e) {
-            System.err.println("Error al obtener desglose por categoría con JPA: " + e.getMessage());
+            System.err.println("Error al obtener productos con stock bajo: " + e.getMessage());
             e.printStackTrace();
-            return new ArrayList<>();
-        } finally {
-            if (em != null && em.isOpen()) {
-                em.close();
-            }
         }
+
+        return lista;
+    }
+
+    public List<CategoriaReporteDTO> obtenerDesglosePorCategoria() {
+        List<CategoriaReporteDTO> lista = new ArrayList<>();
+
+        String sql =
+                "SELECT c.id AS categoria_id, c.nombre AS categoria_nombre, " +
+                        "       COUNT(p.id) AS cantidad_productos, " +
+                        "       COALESCE(SUM(p.stock), 0) AS total_unidades, " +
+                        "       COALESCE(SUM(p.precio * p.stock), 0) AS valor_total " +
+                        "FROM categorias c " +
+                        "LEFT JOIN productos p ON p.categoria_id = c.id " +
+                        "GROUP BY c.id, c.nombre " +
+                        "ORDER BY valor_total DESC, c.nombre ASC";
+
+        try (Connection conn = abrirConexion();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                CategoriaReporteDTO dto = new CategoriaReporteDTO();
+                dto.setCategoriaId(rs.getInt("categoria_id"));
+                dto.setCategoriaNombre(rs.getString("categoria_nombre"));
+                dto.setCantidadProductos(rs.getLong("cantidad_productos"));
+                dto.setTotalUnidades(rs.getLong("total_unidades"));
+                dto.setValorTotal(rs.getDouble("valor_total"));
+                lista.add(dto);
+            }
+        } catch (Exception e) {
+            System.err.println("Error al obtener desglose por categoría: " + e.getMessage());
+            e.printStackTrace();
+        }
+
+        return lista;
+    }
+
+    public List<ReporteCompraDTO> obtenerReporteCompras(int umbralReposicion, String filtroCategoria) {
+        List<ReporteCompraDTO> resultado = new ArrayList<>();
+        int umbral = (umbralReposicion > 0) ? umbralReposicion : 15;
+        int stockObjetivo = umbral * 2;
+
+        StringBuilder sql = new StringBuilder(
+                "SELECT p.id, p.nombre, COALESCE(c.nombre, 'Sin Categoría') AS categoria, p.stock, p.precio " +
+                        "FROM productos p " +
+                        "LEFT JOIN categorias c ON p.categoria_id = c.id " +
+                        "WHERE p.stock < ? "
+        );
+
+        boolean tieneCategoria = filtroCategoria != null
+                && !filtroCategoria.trim().isEmpty()
+                && !"TODAS".equalsIgnoreCase(filtroCategoria.trim());
+
+        if (tieneCategoria) {
+            sql.append("AND LOWER(COALESCE(c.nombre, 'Sin Categoría')) LIKE LOWER(?) ");
+        }
+        sql.append("ORDER BY p.stock ASC, p.nombre ASC");
+
+        try (Connection conn = abrirConexion();
+             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+
+            ps.setInt(1, umbral);
+            if (tieneCategoria) {
+                ps.setString(2, "%" + filtroCategoria.trim() + "%");
+            }
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    int id = rs.getInt("id");
+                    String nombre = rs.getString("nombre");
+                    String categoria = rs.getString("categoria");
+                    int stock = rs.getInt("stock");
+                    BigDecimal precio = rs.getBigDecimal("precio");
+                    int sugerida = Math.max(1, stockObjetivo - stock);
+
+                    resultado.add(new ReporteCompraDTO(id, nombre, categoria, stock, sugerida, precio));
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error al generar reporte de compras: " + e.getMessage());
+            e.printStackTrace();
+        }
+
+        return resultado;
     }
 }
