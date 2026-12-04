@@ -3,6 +3,7 @@ package com.ferregest.rest;
 import com.ferregest.dao.ReporteDAO;
 import com.ferregest.dto.CategoriaReporteDTO;
 import com.ferregest.dto.ProductoDTO;
+import com.ferregest.dto.ReporteCompraDTO;
 import com.ferregest.dto.ReporteInventarioDTO;
 
 import javax.ws.rs.Consumes;
@@ -28,13 +29,6 @@ public class ReporteResource {
 
     private final ReporteDAO reporteDAO = new ReporteDAO();
 
-    /**
-     * GET /api/reportes/resumen
-     * Retorna el reporte consolidado de inventario con todas las métricas de negocio,
-     * productos en stock bajo y desglose por categorías.
-     *
-     * @return Response 200 (OK) con ReporteInventarioDTO o 500 (Internal Server Error)
-     */
     @GET
     @Path("/resumen")
     public Response obtenerResumen() {
@@ -47,14 +41,6 @@ public class ReporteResource {
         }
     }
 
-    /**
-     * GET /api/reportes/stock-bajo?limite=15
-     * Retorna la lista de productos cuyo stock está por debajo del umbral indicado,
-     * ordenados ascendentemente para alertas de reabastecimiento.
-     *
-     * @param limite Umbral de stock crítico (opcional, valor por defecto: 15)
-     * @return Response 200 (OK) con List<ProductoDTO> o 500 (Internal Server Error)
-     */
     @GET
     @Path("/stock-bajo")
     public Response obtenerStockBajo(@QueryParam("limite") @DefaultValue("15") int limite) {
@@ -68,12 +54,6 @@ public class ReporteResource {
         }
     }
 
-    /**
-     * GET /api/reportes/desglose-categorias
-     * Retorna el desglose analítico de productos y valorización económica por cada categoría.
-     *
-     * @return Response 200 (OK) con List<CategoriaReporteDTO> o 500 (Internal Server Error)
-     */
     @GET
     @Path("/desglose-categorias")
     public Response obtenerDesgloseCategorias() {
@@ -86,9 +66,20 @@ public class ReporteResource {
         }
     }
 
-    /**
-     * Construye una respuesta de error uniforme en formato JSON.
-     */
+    @GET
+    @Path("/compras")
+    public Response obtenerReporteCompras(
+            @QueryParam("umbral") @DefaultValue("15") int umbral,
+            @QueryParam("categoria") @DefaultValue("") String categoria) {
+        try {
+            List<ReporteCompraDTO> compras = reporteDAO.obtenerReporteCompras(umbral, categoria);
+            return Response.status(Response.Status.OK).entity(compras).build();
+        } catch (Exception e) {
+            return crearRespuestaError(Response.Status.INTERNAL_SERVER_ERROR,
+                    "Error interno del servidor al obtener el reporte de compras: " + e.getMessage());
+        }
+    }
+
     private Response crearRespuestaError(Response.Status status, String mensaje) {
         Map<String, Object> error = new HashMap<>();
         error.put("status", status.getStatusCode());
