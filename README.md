@@ -211,4 +211,4 @@ El proyecto incluye un entorno preconfigurado con Tomcat 9 (JDK 17) y MySQL 8:
 ## 👤 Desarrollador
 
 - **Cristian Bermúdez** (`BC161897@alumno.udb.edu.sv`) — Universidad Don Bosco (DWF901)
-- - **Ángel Rodríguez** (`RA232736@alumno.udb.edu.sv`) — Universidad Don Bosco (DWF901)
+- **Ángel Rodríguez** (`RA232736@alumno.udb.edu.sv`) — Universidad Don Bosco (DWF901)
