@@ -3,6 +3,7 @@ package com.ferregest.bean;
 import com.ferregest.dao.ReporteDAO;
 import com.ferregest.dto.CategoriaReporteDTO;
 import com.ferregest.dto.ProductoDTO;
+import com.ferregest.dto.ReporteCompraDTO;
 import com.ferregest.dto.ReporteInventarioDTO;
 
 import javax.annotation.PostConstruct;
@@ -16,8 +17,8 @@ import java.util.List;
 
 /**
  * Managed Bean de JSF y CDI para la visualización y analítica del módulo de Reportes.
- * Expone métricas clave, productos con stock bajo y desglose por categorías.
- * Alcance @ViewScoped para integración reactiva con peticiones AJAX.
+ * Expone métricas clave, productos con stock bajo, desglose por categorías
+ * y el reporte de compras/reposición.
  */
 @Named("reporteBean")
 @ViewScoped
@@ -32,20 +33,20 @@ public class ReporteBean implements Serializable {
     private List<ProductoDTO> productosStockBajo;
     private List<CategoriaReporteDTO> desgloseCategorias;
 
-    /**
-     * Inicializa el DAO y carga los datos de analítica de inventario al crear la vista.
-     */
+    private List<ReporteCompraDTO> reporteCompras;
+    private int umbralCompra = 15;
+    private String filtroCategoriaCompra = "";
+    private double totalEstimadoCompras;
+
     @PostConstruct
     public void init() {
         this.reporteDAO = new ReporteDAO();
         this.productosStockBajo = new ArrayList<>();
         this.desgloseCategorias = new ArrayList<>();
+        this.reporteCompras = new ArrayList<>();
         recargar();
     }
 
-    /**
-     * Refresca las métricas de negocio y listas detalladas desde la base de datos vía JPA.
-     */
     public void recargar() {
         try {
             this.reporte = reporteDAO.obtenerResumenInventario();
@@ -57,19 +58,19 @@ public class ReporteBean implements Serializable {
                 this.productosStockBajo = new ArrayList<>();
                 this.desgloseCategorias = new ArrayList<>();
             }
+            cargarReporteCompras();
         } catch (Exception e) {
             System.err.println("Error al recargar reporte de inventario: " + e.getMessage());
             e.printStackTrace();
             this.reporte = new ReporteInventarioDTO();
             this.productosStockBajo = new ArrayList<>();
             this.desgloseCategorias = new ArrayList<>();
+            this.reporteCompras = new ArrayList<>();
+            this.totalEstimadoCompras = 0.0;
             addMessage(FacesMessage.SEVERITY_ERROR, "Error", "No se pudo actualizar el reporte: " + e.getMessage());
         }
     }
 
-    /**
-     * Filtra los productos con stock bajo según el límite configurable por el usuario.
-     */
     public void filtrarStockBajo() {
         try {
             if (limiteStockBajo <= 0) {
@@ -80,7 +81,7 @@ public class ReporteBean implements Serializable {
                 this.reporte.setTotalStockBajo(this.productosStockBajo.size());
                 this.reporte.setProductosStockBajo(this.productosStockBajo);
             }
-            addMessage(FacesMessage.SEVERITY_INFO, "Filtro Aplicado", 
+            addMessage(FacesMessage.SEVERITY_INFO, "Filtro Aplicado",
                     "Mostrando productos con stock menor a " + limiteStockBajo + " unidades.");
         } catch (Exception e) {
             System.err.println("Error al filtrar productos por stock bajo: " + e.getMessage());
@@ -89,7 +90,36 @@ public class ReporteBean implements Serializable {
         }
     }
 
-    // Getters y Setters
+    public void cargarReporteCompras() {
+        try {
+            if (umbralCompra <= 0) {
+                umbralCompra = 15;
+            }
+            this.reporteCompras = reporteDAO.obtenerReporteCompras(umbralCompra, filtroCategoriaCompra);
+            if (this.reporteCompras == null) {
+                this.reporteCompras = new ArrayList<>();
+            }
+            double suma = 0.0;
+            for (ReporteCompraDTO item : this.reporteCompras) {
+                if (item.getCostoEstimado() != null) {
+                    suma += item.getCostoEstimado().doubleValue();
+                }
+            }
+            this.totalEstimadoCompras = suma;
+        } catch (Exception e) {
+            System.err.println("Error al cargar reporte de compras: " + e.getMessage());
+            e.printStackTrace();
+            this.reporteCompras = new ArrayList<>();
+            this.totalEstimadoCompras = 0.0;
+            addMessage(FacesMessage.SEVERITY_ERROR, "Error", "No se pudo cargar el reporte de compras: " + e.getMessage());
+        }
+    }
+
+    public void filtrarReporteCompras() {
+        cargarReporteCompras();
+        addMessage(FacesMessage.SEVERITY_INFO, "Reporte de Compras",
+                "Mostrando sugerencias de compra para stock menor a " + umbralCompra + " unidades.");
+    }
 
     public ReporteInventarioDTO getReporte() {
         return reporte;
@@ -144,14 +174,43 @@ public class ReporteBean implements Serializable {
     }
 
     public String getValorTotalInventarioFormateado() {
-        return (reporte != null) 
-                ? reporte.getValorTotalInventarioFormateado() 
+        return (reporte != null)
+                ? reporte.getValorTotalInventarioFormateado()
                 : "$0.00";
     }
 
-    /**
-     * Utilidad para encolar mensajes informativos o de error en el contexto JSF.
-     */
+    public List<ReporteCompraDTO> getReporteCompras() {
+        return reporteCompras;
+    }
+
+    public void setReporteCompras(List<ReporteCompraDTO> reporteCompras) {
+        this.reporteCompras = reporteCompras;
+    }
+
+    public int getUmbralCompra() {
+        return umbralCompra;
+    }
+
+    public void setUmbralCompra(int umbralCompra) {
+        this.umbralCompra = umbralCompra;
+    }
+
+    public String getFiltroCategoriaCompra() {
+        return filtroCategoriaCompra;
+    }
+
+    public void setFiltroCategoriaCompra(String filtroCategoriaCompra) {
+        this.filtroCategoriaCompra = filtroCategoriaCompra;
+    }
+
+    public double getTotalEstimadoCompras() {
+        return totalEstimadoCompras;
+    }
+
+    public String getTotalEstimadoComprasFormateado() {
+        return "$" + String.format("%,.2f", totalEstimadoCompras);
+    }
+
     private void addMessage(FacesMessage.Severity severity, String summary, String detail) {
         FacesContext context = FacesContext.getCurrentInstance();
         if (context != null) {
