@@ -118,7 +118,7 @@
                         <h:commandButton value="↻ Sincronizar Datos"
                                          action="#{reporteBean.recargar}"
                                          styleClass="btn btn-outline-primary btn-sm">
-                            <f:ajax render=":mensajes :panelKpis :panelStockBajo :panelCategorias"/>
+                            <f:ajax render=":mensajes :panelKpis :panelStockBajo :panelCategorias :panelCompras"/>
                         </h:commandButton>
                     </h:form>
 
@@ -392,11 +392,142 @@
                                     <a href="#{request.contextPath}/api/reportes/resumen" target="_blank" class="text-decoration-none badge bg-white text-secondary border">/resumen</a>
                                     <a href="#{request.contextPath}/api/reportes/stock-bajo" target="_blank" class="text-decoration-none badge bg-white text-secondary border ms-1">/stock-bajo</a>
                                     <a href="#{request.contextPath}/api/reportes/desglose-categorias" target="_blank" class="text-decoration-none badge bg-white text-secondary border ms-1">/desglose</a>
+                                    <a href="#{request.contextPath}/api/reportes/compras" target="_blank" class="text-decoration-none badge bg-white text-secondary border ms-1">/compras</a>
                                 </div>
                             </div>
                         </div>
                     </div>
 
+                </div>
+
+                <!-- ========================================== -->
+                <!-- APARTADO: REPORTE DE COMPRAS / REPOSICIÓN -->
+                <!-- ========================================== -->
+                <div class="row g-4 mb-5">
+                    <div class="col-12">
+                        <div class="card shadow-sm border-0">
+                            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-3">
+                                <div>
+                                    <h5 class="card-title mb-0 fw-bold text-success">
+                                        <i class="bi bi-cart-check-fill me-1"></i>
+                                        Reporte de Compras y Reposición
+                                    </h5>
+                                    <small class="text-muted">
+                                        Productos que requieren compra según umbral de reposición y monto estimado
+                                    </small>
+                                </div>
+
+                                <h:form id="formFiltroCompras" styleClass="d-flex align-items-center flex-wrap gap-2">
+                                    <span class="small fw-semibold text-secondary">Categoría:</span>
+                                    <h:inputText value="#{reporteBean.filtroCategoriaCompra}"
+                                                 styleClass="form-control form-control-sm"
+                                                 style="width: 170px;"
+                                                 pt:placeholder="Ej. Electricidad"/>
+
+                                    <span class="small fw-semibold text-secondary">Umbral:</span>
+                                    <h:inputText value="#{reporteBean.umbralCompra}"
+                                                 styleClass="form-control form-control-sm text-center fw-bold"
+                                                 style="width: 75px;"
+                                                 pt:type="number"
+                                                 pt:min="1"/>
+
+                                    <h:commandButton value="Generar Reporte"
+                                                     action="#{reporteBean.filtrarReporteCompras}"
+                                                     styleClass="btn btn-sm btn-success">
+                                        <f:ajax execute="@form" render=":mensajes :panelCompras"/>
+                                    </h:commandButton>
+                                </h:form>
+                            </div>
+
+                            <div class="card-body p-0">
+                                <h:panelGroup id="panelCompras" layout="block">
+
+                                    <div class="px-4 py-2 bg-light border-bottom d-flex justify-content-between align-items-center small">
+                                        <span>
+                                            Registros sugeridos: <strong>#{reporteBean.reporteCompras.size()}</strong>
+                                        </span>
+                                        <span>
+                                            Monto estimado de compra:
+                                            <strong class="text-success fs-6">#{reporteBean.totalEstimadoComprasFormateado}</strong>
+                                        </span>
+                                    </div>
+
+                                    <div class="table-responsive" rendered="#{not empty reporteBean.reporteCompras}">
+                                        <h:dataTable value="#{reporteBean.reporteCompras}"
+                                                     var="cmp"
+                                                     styleClass="table table-hover align-middle mb-0"
+                                                     rendered="#{not empty reporteBean.reporteCompras}">
+
+                                            <h:column headerClass="ps-4">
+                                                <f:facet name="header">ID</f:facet>
+                                                <span class="ps-2 fw-bold text-secondary">##{cmp.productoId}</span>
+                                            </h:column>
+
+                                            <h:column>
+                                                <f:facet name="header">Producto</f:facet>
+                                                <div class="fw-semibold text-dark">#{cmp.producto}</div>
+                                            </h:column>
+
+                                            <h:column>
+                                                <f:facet name="header">Categoría</f:facet>
+                                                <span class="badge-category">
+                                                    <i class="bi bi-tag text-primary"></i>
+                                                    #{cmp.categoria}
+                                                </span>
+                                            </h:column>
+
+                                            <h:column headerClass="text-center">
+                                                <f:facet name="header"><span class="d-block text-center">Stock Actual</span></f:facet>
+                                                <div class="text-center">
+                                                    <span class="badge-stock #{cmp.stockActual eq 0 ? 'badge-stock-out' : 'badge-stock-low'}">
+                                                        #{cmp.stockActual} uds.
+                                                    </span>
+                                                </div>
+                                            </h:column>
+
+                                            <h:column headerClass="text-center">
+                                                <f:facet name="header"><span class="d-block text-center">Compra Sugerida</span></f:facet>
+                                                <div class="text-center fw-bold text-primary">
+                                                    #{cmp.cantidadSugerida} uds.
+                                                </div>
+                                            </h:column>
+
+                                            <h:column headerClass="text-end">
+                                                <f:facet name="header"><span class="d-block text-end">Precio Unit.</span></f:facet>
+                                                <div class="text-end fw-semibold text-dark">$#{cmp.precioUnitario}</div>
+                                            </h:column>
+
+                                            <h:column headerClass="text-end">
+                                                <f:facet name="header"><span class="d-block text-end">Costo Estimado</span></f:facet>
+                                                <div class="text-end fw-bold text-success">#{cmp.costoEstimadoFormateado}</div>
+                                            </h:column>
+
+                                            <h:column headerClass="pe-4 text-center">
+                                                <f:facet name="header"><span class="d-block text-center pe-2">Prioridad</span></f:facet>
+                                                <div class="text-center pe-2">
+                                                    <span class="badge #{cmp.prioridad eq 'URGENTE' ? 'bg-danger' : (cmp.prioridad eq 'ALTA' ? 'bg-warning text-dark' : 'bg-info text-dark')}">
+                                                        #{cmp.prioridad}
+                                                    </span>
+                                                </div>
+                                            </h:column>
+
+                                        </h:dataTable>
+                                    </div>
+
+                                    <h:panelGroup layout="block"
+                                                  styleClass="empty-state py-5"
+                                                  rendered="#{empty reporteBean.reporteCompras}">
+                                        <div class="empty-icon text-success">
+                                            <i class="bi bi-check2-all"></i>
+                                        </div>
+                                        <h5>Sin compras pendientes para este umbral</h5>
+                                        <p>No hay productos por debajo de #{reporteBean.umbralCompra} unidades con el filtro actual.</p>
+                                    </h:panelGroup>
+
+                                </h:panelGroup>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
             </div>
